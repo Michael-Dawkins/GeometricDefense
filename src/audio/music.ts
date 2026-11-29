@@ -56,7 +56,9 @@ const HOOKS: number[][][] = [
   [[0, 2, 2], [2, 3, 2], [4, 4, 4], [12, 5, 4], [16, 4, 6], [24, 3, 2], [26, 2, 2], [28, 3, 4]],
 ];
 
-const midiToHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
+/** Semitones added to every note: each act plays the theme in its own key. */
+let transpose = 0;
+const midiToHz = (n: number): number => 440 * 2 ** ((n + transpose - 69) / 12);
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 /** Move a note by octaves so that it lands in [lo, lo + 12). */
 const fold = (note: number, lo: number): number => lo + ((((note - lo) % 12) + 12) % 12);
@@ -115,6 +117,7 @@ export class Music {
   private target = 0; // intensity requested by the game
   private level = 0; // intensity in use, latched at each bar line
   private tempoScale = 1;
+  private styleTempo = 1;
   private step = 0; // position in the 16-bar loop, in 16th notes
   private nextTime = 0; // AudioContext time of the next unscheduled step
 
@@ -137,6 +140,12 @@ export class Music {
 
   setIntensity(level: number): void {
     this.target = clamp(Number.isFinite(level) ? level : 0, 0, 1);
+  }
+
+  /** Key (in semitones from A minor) and tempo factor of the current act. */
+  setStyle(semitones: number, tempo: number): void {
+    transpose = clamp(Math.round(semitones), -6, 6);
+    this.styleTempo = clamp(tempo, 0.7, 1.4);
   }
 
   setSpeed(multiplier: number): void {
@@ -276,7 +285,7 @@ export class Music {
   // ------------------------------------------------------------ scheduler
 
   private stepDur(): number {
-    return 60 / (BPM * this.tempoScale) / 4;
+    return 60 / (BPM * this.tempoScale * this.styleTempo) / 4;
   }
 
   private tick = (): void => {

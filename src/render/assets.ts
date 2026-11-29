@@ -57,6 +57,20 @@ export function tex(name: string): Texture {
   return generated.get(name) ?? Assets.get<Texture>(name);
 }
 
+/** URL of an illustration (backdrops, portraits, cutscene panels…). */
+export function artUrl(name: string): string {
+  return `${ASSET_BASE}art/${name}.webp`;
+}
+
+/** Loads an illustration as a texture; resolves to null when it is missing. */
+export async function loadArt(name: string): Promise<Texture | null> {
+  try {
+    return await Assets.load<Texture>(artUrl(name));
+  } catch {
+    return null;
+  }
+}
+
 function polygon(sides: number, radius: number, rotation: number): number[] {
   const points: number[] = [];
   for (let i = 0; i < sides; i++) {
@@ -74,6 +88,9 @@ export function buildShapeTextures(renderer: Renderer): void {
   const shapes: Record<string, number[]> = {
     diamond: polygon(4, 30, 0),
     hexagon: polygon(6, 27, 0),
+    pentagon: polygon(5, 28, 0),
+    // A dart with swept wings, pointing right.
+    wisp: [80, 50, 28, 22, 40, 50, 28, 78],
   };
   const frame = new Rectangle(0, 0, 100, 100);
   const bake = (name: string, g: Graphics) => {

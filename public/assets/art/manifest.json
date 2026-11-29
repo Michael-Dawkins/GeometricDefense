@@ -263,6 +263,294 @@
       "height": 512,
       "kind": "boss",
       "alpha": true
+    },
+    {
+      "name": "logo",
+      "file": "logo.webp",
+      "width": 1600,
+      "height": 658,
+      "kind": "logo",
+      "alpha": true
+    },
+    {
+      "name": "loc-m01",
+      "file": "loc-m01.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m02",
+      "file": "loc-m02.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m03",
+      "file": "loc-m03.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m04",
+      "file": "loc-m04.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m05",
+      "file": "loc-m05.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m06",
+      "file": "loc-m06.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m07",
+      "file": "loc-m07.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m08",
+      "file": "loc-m08.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m09",
+      "file": "loc-m09.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m10",
+      "file": "loc-m10.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m11",
+      "file": "loc-m11.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "loc-m12",
+      "file": "loc-m12.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "location",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-triangle",
+      "file": "codex-enemy-triangle.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-square",
+      "file": "codex-enemy-square.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-circle",
+      "file": "codex-enemy-circle.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-diamond",
+      "file": "codex-enemy-diamond.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-hexagon",
+      "file": "codex-enemy-hexagon.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-pentagon",
+      "file": "codex-enemy-pentagon.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-wisp",
+      "file": "codex-enemy-wisp.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-enemy-giant",
+      "file": "codex-enemy-giant.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-tower-circle",
+      "file": "codex-tower-circle.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-tower-square",
+      "file": "codex-tower-square.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-tower-triangle",
+      "file": "codex-tower-triangle.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-sniper",
+      "file": "codex-evo-sniper.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-gatling",
+      "file": "codex-evo-gatling.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-inferno",
+      "file": "codex-evo-inferno.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-quake",
+      "file": "codex-evo-quake.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-prism",
+      "file": "codex-evo-prism.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "codex-evo-railgun",
+      "file": "codex-evo-railgun.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "codex",
+      "alpha": false
+    },
+    {
+      "name": "icon-overclock",
+      "file": "icon-overclock.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "alpha": true
+    },
+    {
+      "name": "icon-stasis",
+      "file": "icon-stasis.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "alpha": true
+    },
+    {
+      "name": "icon-lance",
+      "file": "icon-lance.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "alpha": true
+    },
+    {
+      "name": "icon-aegis",
+      "file": "icon-aegis.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "alpha": true
+    },
+    {
+      "name": "defeat",
+      "file": "defeat.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "ui",
+      "alpha": false
+    },
+    {
+      "name": "victory",
+      "file": "victory.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "ui",
+      "alpha": false
     }
   ]
 }

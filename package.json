@@ -13,8 +13,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@preact/signals": "^2.11.4",
     "pixi-filters": "^6.1.5",
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.23.0",
+    "preact": "^11.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

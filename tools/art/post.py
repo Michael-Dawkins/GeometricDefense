@@ -21,6 +21,11 @@ FINAL = {  # kind -> (width, height, alpha, max bytes)
     "map": (1920, 1280, False, 450_000),
     "battle": (1920, 1280, False, 450_000),
     "cutscene": (1920, 1280, False, 450_000),
+    "location": (1920, 1280, False, 450_000),
+    "ui": (1920, 1280, False, 450_000),
+    "codex": (640, 640, False, 120_000),
+    "icon": (256, 256, True, 40_000),
+    "logo": (1600, None, True, 200_000),  # cropped to its content + margin, height follows
 }
 
 
@@ -44,8 +49,14 @@ def finals():
             print(f"MISSING {a['name']}")
             continue
         w, h, alpha, limit = FINAL[a["kind"]]
+        limit = a.get("max_bytes", limit)
         im = Image.open(src).convert("RGBA" if alpha else "RGB")
-        if im.width * h != im.height * w:
+        if h is None:
+            box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+            m = round(0.04 * (box[2] - box[0]))
+            im = im.crop((max(0, box[0] - m), max(0, box[1] - m), min(im.width, box[2] + m), min(im.height, box[3] + m)))
+            h = round(w * im.height / im.width)
+        elif im.width * h != im.height * w:
             raise SystemExit(f"{a['name']}: aspect ratio {im.size} does not match {w}x{h}")
         im = im.resize((w, h), Image.LANCZOS)
         if alpha:
@@ -83,6 +94,9 @@ def sheets():
     sheet(by("portrait"), 6, (320, 480), "_sheet-portraits.jpg")
     sheet(by("title") + by("map") + by("battle"), 3, (512, 341), "_sheet-places.jpg")
     sheet(by("cutscene"), 3, (512, 341), "_sheet-cutscenes.jpg")
+    sheet(by("location") + by("ui"), 3, (640, 427), "_sheet-locations.jpg")
+    sheet(by("codex"), 6, (320, 320), "_sheet-codex.jpg")
+    sheet(by("icon") * 2, 4, (256, 256), "_sheet-icons.jpg")
 
 
 if __name__ == "__main__":

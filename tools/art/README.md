@@ -59,6 +59,18 @@ Rules that keep the set coherent:
   `post.py` fades the alpha on the left and right 7 % so shoulders cut by the frame do not end in a hard line.
 - **Battle backdrops**: strictly top-down, mean luminance around 15/255, no focal point.
 
+## Wave 2 (logo, mission locations, codex plates, ability icons, defeat / victory)
+
+Same pipeline, all at high quality. Extra style blocks: `codex` (museum plate: one subject on near-black with a
+floor reflection), `icon` (thick constant-weight neon line icon on transparent), `logo`. Set coherence comes from
+reference images: every enemy plate references `codex-enemy-triangle`, every tower and evolution references
+`codex-tower-circle`, every icon references `icon-overclock`, locations reference the act map of their district
+(or `title`). Regenerating one of those bases means regenerating what references it.
+
+Finals: `location` and `ui` 1920x1280, `codex` 640x640 (opaque), `icon` 256x256 with alpha, `logo` cropped to its
+content plus a 4 % margin and resized to 1600 px wide with alpha. A per-asset `"max_bytes"` in `assets.json`
+overrides the size limit of its kind (used for the two Meridian portraits).
+
 ## Finals
 
 Portraits 768x1152 and boss 512x512 (WebP with alpha), everything else 1920x1280. WebP quality 82, method 6,

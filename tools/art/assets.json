@@ -114,7 +114,8 @@
       "quality": "high",
       "transparent": true,
       "style": "portrait",
-      "prompt": "Bust portrait (head and shoulders, cut off at mid-chest by the bottom edge of the image) of MERIDIAN, the voice of the enemy, a broken former artificial intelligence: an elegant, mask-like feminine face assembled from fractured glass-like geometric shards in deep red and magenta, with glowing white-hot cracks between the shards, hollow luminous eyes without pupils, smooth porcelain-like planes on the cheeks and brow, no hair but a crown of long sharp shards rising from the head, a neck and shoulders made of the same broken red glass that crumbles into loose fragments. A few small shards drift in the air close around her head and shoulders. Expression: CALM, sorrowful serenity — eyes half-lidded, lips closed, a gentle grief; beautiful and frightening. Body turned slightly three-quarters to the right, face looking straight at the viewer. Red and magenta glow and rim light. Framing: the head occupies roughly the top 55 % of the image, small margin above the crown, shoulders reach both lower sides, centred; all drifting shards stay inside the image."
+      "prompt": "Bust portrait (head and shoulders, cut off at mid-chest by the bottom edge of the image) of MERIDIAN, the voice of the enemy, a broken former artificial intelligence: an elegant, mask-like feminine face assembled from fractured glass-like geometric shards in deep red and magenta, with glowing white-hot cracks between the shards, hollow luminous eyes without pupils, smooth porcelain-like planes on the cheeks and brow, no hair but a crown of long sharp shards rising from the head, a neck and shoulders made of the same broken red glass that crumbles into loose fragments. A few small shards drift in the air close around her head and shoulders. Expression: CALM, sorrowful serenity — eyes half-lidded, lips closed, a gentle grief; beautiful and frightening. Body turned slightly three-quarters to the right, face looking straight at the viewer. Red and magenta glow and rim light. Framing: the head occupies roughly the top 55 % of the image, small margin above the crown, shoulders reach both lower sides, centred; all drifting shards stay inside the image.",
+      "max_bytes": 420000
     },
     {
       "name": "portrait-meridian-wrath",
@@ -125,7 +126,8 @@
       "refs": [
         "portrait-meridian-calm"
       ],
-      "prompt": "Same character, same shard mask face, same crown of shards, same framing, same pose, same size and position in the image as the reference; transparent background. Change the expression to WRATH: eyes wide open and blazing white-red, brows cut into a furious V, mouth open in a silent scream showing glowing light inside, the cracks across the face burning brighter and wider, more shards tearing away and flying outward around her head (all staying inside the image). Keep the same face shape and identity."
+      "prompt": "Same character, same shard mask face, same crown of shards, same framing, same pose, same size and position in the image as the reference; transparent background. Change the expression to WRATH: eyes wide open and blazing white-red, brows cut into a furious V, mouth open in a silent scream showing glowing light inside, the cracks across the face burning brighter and wider, more shards tearing away and flying outward around her head (all staying inside the image). Keep the same face shape and identity.",
+      "max_bytes": 420000
     },
     {
       "name": "title",
@@ -368,7 +370,7 @@
       "refs": [
         "title"
       ],
-      "prompt": "THE DIM: the low districts beneath the city of the reference image: dark, crowded, stacked tenements and narrow alleys with almost no light — only a few scattered tiny warm candle-like points in windows. In the middle stands a tall dead relay tower: a dark, unlit pylon with broken antennas and a dead ring at its top. Far above, in the upper part of the image, the bright neon city and the small white ring of the Prime shine, out of reach, their light barely touching the rooftops. Poverty, cold blue-black shadows. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo). Composition: the bright city is at the very top; the tenements and the dead tower fill the middle; the bottom third is the darkest part."
+      "prompt": "THE DIM: the low districts beneath the city of the reference image: dark, crowded, stacked tenements and narrow alleys with almost no light — only a few scattered tiny warm candle-like points in windows. In the middle stands a tall dead relay tower: a dark, unlit pylon with broken antennas and a dead ring at its top. Far above, in the upper part of the image, the bright neon city and the small white ring of the Prime (a perfect circle, exactly as round as in the reference image) shine, out of reach, their light barely touching the rooftops. Poverty, cold blue-black shadows. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo). Composition: the bright city is at the very top; the tenements and the dead tower fill the middle; the bottom third is the darkest part."
     },
     {
       "name": "loc-m12",
@@ -418,7 +420,7 @@
       "refs": [
         "codex-enemy-triangle"
       ],
-      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE SPLITTER: a hovering diamond (rhombus) cracking apart down the middle with a white-hot fracture, in the act of splitting into two smaller diamond shards that pull away from each other, fragments and sparks between them. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE SPLITTER: ONE diamond (a rhombus standing upright on its bottom point, taller than wide), hovering and facing the viewer almost front-on so its four-sided diamond outline is unmistakable. It is cracking apart along a jagged white-hot vertical fracture down its middle: the left and right halves are just starting to pull away from each other, each half already showing the outline of a smaller complete diamond inside it; sparks and small fragments in the gap. No speed streaks. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
     },
     {
       "name": "codex-enemy-hexagon",
@@ -429,7 +431,7 @@
       "refs": [
         "codex-enemy-triangle"
       ],
-      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE BRUTE: a heavy, thick, armoured hexagonal block, with layered plate-like hexagon outlines bolted over each other, slow and massive, pressing down on the floor. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE BRUTE: ONE single heavy regular hexagon standing upright on one of its flat sides like a thick slab or shield, facing the viewer almost front-on so its six-sided outline is unmistakable: a very thick double outline, with two smaller hexagon armour plates layered concentrically on its face and heavy rivet-like points at the six corners. Not a cluster, not a creature with legs: one monolithic hexagonal block pressing down on the floor, slow and massive. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
     },
     {
       "name": "codex-enemy-pentagon",
@@ -603,7 +605,7 @@
       "refs": [
         "icon-overclock"
       ],
-      "prompt": "AEGIS: a protective dome — a half-sphere outline resting on a baseline — made of a few large hexagon cells, with a small hexagon at its centre. Amber-white neon. Exactly the same line weight, glow strength, scale and margin as the reference icon, but a different subject and colour."
+      "prompt": "AEGIS: a protective dome — a half-circle outline resting on a short baseline — containing only three large hexagon cells in a row along the middle. Deep orange-amber neon with a white-hot core (clearly more orange than the yellow reference). The icon is no wider than the reference icon and keeps the same empty margin on every side. Exactly the same line weight and glow strength as the reference icon."
     },
     {
       "name": "defeat",
