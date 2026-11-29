@@ -48,6 +48,8 @@ export interface Mission {
   tagline: string;
   map: string;
   rules: Partial<MissionRules>;
+  /** Money at the start, before Lab bonuses. Later missions start richer. */
+  money: number;
   challenge: Challenge;
   /** What the player gains when this mission becomes available. */
   unlocks: Unlock[];
@@ -70,84 +72,96 @@ function kinds(spec: Partial<Record<EnemyType, number>>): Partial<Record<EnemyTy
 export const MISSIONS: Mission[] = [
   {
     id: 'm01', index: 1, act: 1, title: 'Threshold', tagline: 'Hold the outer gate.', map: 'flappy',
-    rules: { waves: 6, difficulty: 0.75, megaWaves: [], kinds: kinds({ triangle: 1, square: 3 }) },
+    rules: { waves: 6, difficulty: 0.85, megaWaves: [], kinds: kinds({ triangle: 1, square: 3 }) },
+    money: 600,
     challenge: { kind: 'maxTowers', n: 7 },
     unlocks: [{ kind: 'tower', id: 'circle' }, { kind: 'energy', id: 'antimatter' }],
     newEnemies: ['triangle', 'square'], before: 'intro', node: { x: 18, y: 62 },
   },
   {
     id: 'm02', index: 2, act: 1, title: 'The Long Hall', tagline: 'A straight run to the Prime.', map: 'hall',
-    rules: { waves: 7, difficulty: 0.8, megaWaves: [], kinds: kinds({ triangle: 1, square: 1, circle: 2 }) },
+    rules: { waves: 7, difficulty: 0.88, megaWaves: [], kinds: kinds({ triangle: 1, square: 1, circle: 2 }) },
+    money: 600,
     challenge: { kind: 'noSell' },
     unlocks: [{ kind: 'tower', id: 'square' }],
     newEnemies: ['circle'], node: { x: 46, y: 38 },
   },
   {
     id: 'm03', index: 3, act: 1, title: 'Open Ground', tagline: 'No walls. Build your own.', map: 'field',
-    rules: { waves: 8, difficulty: 0.85, megaWaves: [8], kinds: kinds({ triangle: 1, square: 1, circle: 2, diamond: 3 }) },
+    rules: { waves: 8, difficulty: 1.0, megaWaves: [8], kinds: kinds({ triangle: 1, square: 1, circle: 2, diamond: 3 }) },
+    money: 600,
     challenge: { kind: 'earlyCalls', n: 4 },
     unlocks: [{ kind: 'lab' }],
     newEnemies: ['diamond'], after: 'act1', node: { x: 78, y: 56 },
   },
   {
     id: 'm04', index: 4, act: 2, title: 'Crosswinds', tagline: 'The forges must not stop.', map: 'zones',
-    rules: { waves: 8, difficulty: 0.95, megaWaves: [8], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 3 }) },
+    rules: { waves: 8, difficulty: 1.35, megaWaves: [8], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 3 }) },
+    money: 600,
     challenge: { kind: 'trinity' },
     unlocks: [{ kind: 'tower', id: 'triangle' }, { kind: 'energy', id: 'plasma' }],
     newEnemies: [], node: { x: 20, y: 44 },
   },
   {
     id: 'm05', index: 5, act: 2, title: 'Serpent', tagline: 'A long road, and heavy feet on it.', map: 'serpent',
-    rules: { waves: 9, difficulty: 1, megaWaves: [5, 9], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4 }) },
+    rules: { waves: 9, difficulty: 1.35, megaWaves: [5, 9], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4 }) },
+    money: 650,
     challenge: { kind: 'abilities', n: 3 },
     unlocks: [{ kind: 'ability', id: 'overclock' }],
     newEnemies: ['hexagon'], node: { x: 50, y: 66 },
   },
   {
     id: 'm06', index: 6, act: 2, title: 'Twin Gates', tagline: 'Two breaches. One core.', map: 'gates2',
-    rules: { waves: 9, difficulty: 1, megaWaves: [9], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4, pentagon: 3 }) },
+    rules: { waves: 9, difficulty: 1.55, megaWaves: [9], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4, pentagon: 3 }) },
+    money: 650,
     challenge: { kind: 'maxTowers', n: 16 },
     unlocks: [],
     newEnemies: ['pentagon'], after: 'act2', node: { x: 80, y: 40 },
   },
   {
     id: 'm07', index: 7, act: 3, title: 'The Vault', tagline: 'What the Marshal kept sealed.', map: 'fortress',
-    rules: { waves: 10, difficulty: 1.1, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 3, pentagon: 4 }) },
+    rules: { waves: 10, difficulty: 1.4, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 3, pentagon: 4 }) },
+    money: 700,
     challenge: { kind: 'discharges', n: 5 },
     unlocks: [{ kind: 'energy', id: 'ion' }],
     newEnemies: [], node: { x: 22, y: 60 },
   },
   {
     id: 'm08', index: 8, act: 3, title: 'The Stacks', tagline: 'They no longer need the ground.', map: 'stacks',
-    rules: { waves: 10, difficulty: 1.1, megaWaves: [10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4, pentagon: 5, wisp: 2 }) },
+    rules: { waves: 10, difficulty: 1.5, megaWaves: [10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 2, hexagon: 4, pentagon: 5, wisp: 2 }) },
+    money: 700,
     challenge: { kind: 'noSell' },
     unlocks: [{ kind: 'ability', id: 'stasis' }],
     newEnemies: ['wisp'], node: { x: 50, y: 36 },
   },
   {
     id: 'm09', index: 9, act: 3, title: 'Diamond Mind', tagline: 'Know what you are aiming at.', map: 'diamond',
-    rules: { waves: 10, difficulty: 1.2, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 3, pentagon: 4, wisp: 5 }) },
+    rules: { waves: 10, difficulty: 1.65, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 3, pentagon: 4 }) },
+    money: 700,
     challenge: { kind: 'underSeconds', n: 540 },
     unlocks: [{ kind: 'targeting' }],
     newEnemies: [], after: 'act3', node: { x: 78, y: 62 },
   },
   {
     id: 'm10', index: 10, act: 4, title: 'Causeway', tagline: 'Orders are orders. Mostly.', map: 'causeway',
-    rules: { waves: 10, difficulty: 1.3, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 4 }) },
+    rules: { waves: 10, difficulty: 2.0, megaWaves: [5, 10], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 4 }) },
+    money: 800,
     challenge: { kind: 'combo', n: 25 },
     unlocks: [{ kind: 'ability', id: 'lance' }],
     newEnemies: [], node: { x: 18, y: 50 },
   },
   {
     id: 'm11', index: 11, act: 4, title: 'The Dim', tagline: 'Four hundred thousand people in the dark.', map: 'dim',
-    rules: { waves: 11, difficulty: 1.35, megaWaves: [6, 11], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 2 }) },
+    rules: { waves: 11, difficulty: 1.5, megaWaves: [6, 11], kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 2 }) },
+    money: 850,
     challenge: { kind: 'maxTowers', n: 18 },
     unlocks: [{ kind: 'ability', id: 'aegis' }],
     newEnemies: [], after: 'act4', node: { x: 48, y: 68 },
   },
   {
     id: 'm12', index: 12, act: 4, title: 'Prime', tagline: 'She is waiting.', map: 'prime',
-    rules: { waves: 12, difficulty: 1.4, megaWaves: [4, 8], finalBoss: true, kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 2 }) },
+    rules: { waves: 12, difficulty: 1.2, megaWaves: [6], finalBoss: true, kinds: kinds({ triangle: 1, square: 1, circle: 1, diamond: 1, hexagon: 2, pentagon: 3, wisp: 2 }) },
+    money: 900,
     challenge: { kind: 'noAbility', id: 'aegis' },
     unlocks: [],
     newEnemies: [], node: { x: 80, y: 34 },

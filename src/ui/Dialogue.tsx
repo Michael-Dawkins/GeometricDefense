@@ -9,17 +9,25 @@ const CHARS_PER_SECOND = 42;
 /** Reveals a text letter by letter. Returns the visible part and a way to show it all. */
 export function useTypewriter(text: string, key: unknown): { shown: string; done: boolean; finish: () => void } {
   const [count, setCount] = useState(0);
+  const timer = useRef(0);
   useEffect(() => {
     setCount(0);
     const started = performance.now();
-    const timer = window.setInterval(() => {
+    timer.current = window.setInterval(() => {
       const n = Math.floor(((performance.now() - started) / 1000) * CHARS_PER_SECOND);
       setCount(n);
-      if (n >= text.length) window.clearInterval(timer);
+      if (n >= text.length) window.clearInterval(timer.current);
     }, 30);
-    return () => window.clearInterval(timer);
+    return () => window.clearInterval(timer.current);
   }, [text, key]);
-  return { shown: text.slice(0, count), done: count >= text.length, finish: () => setCount(text.length) };
+  return {
+    shown: text.slice(0, count),
+    done: count >= text.length,
+    finish: () => {
+      window.clearInterval(timer.current);
+      setCount(text.length);
+    },
+  };
 }
 
 /** Speaks the lines one after the other and calls `onDone` after the last. */

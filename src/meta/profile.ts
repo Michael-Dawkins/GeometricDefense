@@ -52,7 +52,6 @@ export interface MissionOutcome {
 const KEY = 'profile-v3';
 export const SHARDS = { victory: 10, flawless: 5, challenge: 5 };
 const BASE_LIVES = 10;
-const BASE_MONEY = 600;
 
 function fresh(): ProfileData {
   return {
@@ -198,7 +197,7 @@ export class Profile {
     return {
       boosters: { ...this.data.boosters },
       lives: BASE_LIVES + bonus.lives,
-      money: BASE_MONEY + bonus.money,
+      money: mission.money + bonus.money,
       rules,
       perks,
     };

@@ -91,8 +91,8 @@ export const ENEMY_KINDS: Record<EnemyType, { weight: number; hp: number; speed:
 export const WARDEN = { radius: 0.75, reduction: 0.5 };
 
 export const FINAL_BOSS = {
-  hpMultiplier: 34,
-  speed: 0.2,
+  hpMultiplier: 14,
+  speed: 0.15,
   scale: 0.95,
   phases: [0.66, 0.33],
   phaseShards: 8,
