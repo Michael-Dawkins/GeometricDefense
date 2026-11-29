@@ -1,27 +1,12 @@
 {
   "name": "geometric-defense",
-  "version": "2.0.0",
   "private": true,
-  "description": "Neon tower defense — TypeScript / WebGL port of the 2015 Unity game",
+  "description": "Neon tower defense — three versions of the web game and the server that hosts them",
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@preact/signals": "^2.11.4",
-    "pixi-filters": "^6.1.5",
-    "pixi.js": "^8.23.0",
-    "preact": "^11.2.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "build": "scripts/build.sh",
+    "test": "scripts/build.sh --test",
+    "start": "STATIC_DIR=dist node server/index.mjs"
   }
 }

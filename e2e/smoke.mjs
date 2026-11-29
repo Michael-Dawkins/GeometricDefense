@@ -1,13 +1,15 @@
 // End-to-end smoke test: plays through the first mission in a real browser.
 //
-//   e2e/run.sh [url]          (default: http://127.0.0.1:20000/)
+//   e2e/run.sh [url]          (default: http://127.0.0.1:20000/, the version chooser)
 //
 // It needs Playwright and a Chromium with software WebGL; run.sh provides both
 // through the local "mimamo-devbox" container.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const url = process.argv[2] ?? 'http://127.0.0.1:20000/';
+// The address of the version chooser; the remake is in its city-of-light/ folder.
+const root = (process.argv[2] ?? 'http://127.0.0.1:20000/').replace(/\/?$/, '/');
+const url = root + 'city-of-light/';
 const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
@@ -47,8 +49,48 @@ const cellAt = (page, cx, cy) =>
     [cx, cy],
   );
 
+// ---------------------------------------------------------------- version chooser
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const chooser = await context.newPage();
+  chooser.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
+  await chooser.goto(root);
+
+  await check('the chooser offers the three versions, with their pictures', async () => {
+    const versions = await chooser.locator('.card a').evaluateAll((links) => links.map((a) => a.dataset.version));
+    assert.deepEqual(versions, ['original', 'v2', 'city-of-light']);
+    const loaded = await chooser.locator('.shot img').evaluateAll((images) =>
+      Promise.all(images.map((img) => img.decode().then(() => img.naturalWidth > 100, () => false))),
+    );
+    assert.deepEqual(loaded, [true, true, true]);
+  });
+
+  for (const version of ['original', 'v2']) {
+    await check(`the chooser opens ${version}, which draws its game`, async () => {
+      await chooser.goto(root);
+      await chooser.locator(`[data-version=${version}]`).click();
+      await chooser.waitForURL(root + version + '/');
+      await chooser.waitForSelector('canvas', { timeout: 30000 });
+      await chooser.waitForTimeout(1500);
+      const size = await chooser.locator('canvas').first().evaluate((c) => c.width * c.height);
+      assert.ok(size > 10000, 'canvas has a size');
+    });
+  }
+
+  await check('each version keeps its own saved progress', async () => {
+    const keys = await chooser.evaluate(() => Object.keys(localStorage));
+    assert.ok(keys.every((key) => /^geometric-defense:(original|v2):/.test(key)), `keys: ${keys.join(', ')}`);
+  });
+  await context.close();
+}
+
 // ---------------------------------------------------------------- desktop
 const page = await newPage({ width: 1280, height: 720 });
+
+await check('the title screen links back to the version chooser', async () => {
+  await page.waitForSelector('[data-testid=title]');
+  assert.equal(await page.getByTestId('versions').evaluate((a) => a.href), root);
+});
 
 await check('title screen shows the logo and a new game button', async () => {
   await page.waitForSelector('[data-testid=title]');

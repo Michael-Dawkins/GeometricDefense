@@ -1,7 +1,7 @@
-node_modules
-dist
+**/node_modules
+**/dist
 .git
 docs
-art-src
-tools
+**/art-src
+city-of-light/tools
 *.md

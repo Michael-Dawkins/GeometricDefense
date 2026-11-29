@@ -9,7 +9,24 @@ The Lattice is a city of light built inside a machine. Something is walking on i
 are the Architect who draws the defence; VEGA, the tactical intelligence in your console, does
 the aiming — and has more to do with the enemy than anyone told her.
 
-## The game
+## Three versions, one repository
+
+The server opens on a version chooser (`launcher/`) that leads to three builds of the game:
+
+| Folder | Address | What it is |
+| --- | --- | --- |
+| `original/` | `/original/` | The 2015 Unity game ported to TypeScript and WebGL as it was (commit `be05bf4`). |
+| `v2/` | `/v2/` | The reworked port: tower links, new enemies, composed waves, effects, generated music (commit `fcf1cb4`). |
+| `city-of-light/` | `/city-of-light/` | The remake described below. Current work happens here. |
+| `launcher/` | `/` | The static page that links the three. |
+| `server/` | | The Node server that serves everything and answers the API. |
+
+Each version is a self-contained Vite project with its own `package.json` and tests, and saves its
+progress under its own key in the browser. `scripts/build.sh` builds the three and assembles
+`dist/` (launcher at the root, one folder per version); the Docker image does the same.
+
+## City of Light
+
 
 - **Campaign**: twelve missions in four acts, each with a voiced briefing and debrief, comms
   during the battle, illustrated cutscenes between the acts, a final boss and two endings.
@@ -29,15 +46,17 @@ the aiming — and has more to do with the enemy than anyone told her.
 ## Run it
 
 ```bash
-npm install
-npm run dev          # the game alone (no /api: remarks and server saves are skipped)
-npm test             # rules, campaign, profile, story and server tests
-npm run build        # type-check, then build into dist/
-node server/index.mjs   # serves dist/ and the API on :8080
-e2e/run.sh [url]     # browser smoke test against a running game
+cd city-of-light && npm install
+npm run dev          # this version alone (no /api: remarks and server saves are skipped)
+npm test             # rules, campaign, profile and story tests
+cd ..
+npm run build        # the three versions and the launcher into dist/
+npm test             # same, running every version's tests and the server tests
+npm start            # serves dist/ and the API on :8080
+e2e/run.sh [url]     # browser smoke test against a running server
 ```
 
-## Layout
+## Layout of `city-of-light/`
 
 | Folder | Content |
 | --- | --- |

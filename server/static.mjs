@@ -32,7 +32,8 @@ const TYPES = {
   '.wasm': ['application/wasm', false],
 };
 
-const HASHED = /^\/assets\/[^/]+\.(js|css)$/;
+// Bundles with a content hash in their name, at the root or inside one version folder.
+const HASHED = /^(\/[\w-]+)?\/assets\/[^/]+\.(js|css)$/;
 const MIN_COMPRESS = 512;
 
 /** @param {string | string[] | undefined} header */
@@ -115,7 +116,8 @@ export function createStaticHandler({ root, maxCompressFile = 4 * 1024 * 1024, c
       return null;
     }
     if (!p.startsWith('/') || p.includes('\0') || p.includes('\\')) return null;
-    if (p === '/') p = '/index.html';
+    // A folder address ("/", "/v2/") means the page inside it.
+    if (p.endsWith('/')) p += 'index.html';
     // No empty, "." / ".." or hidden segments; no directory listings.
     if (p.split('/').slice(1).some((seg) => seg === '' || seg.startsWith('.'))) return null;
     const file = path.resolve(absRoot, '.' + p);

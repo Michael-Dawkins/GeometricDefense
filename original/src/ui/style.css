@@ -1,0 +1,146 @@
+:root {
+  color-scheme: dark;
+  --neon: #ff2a2a;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Exo', 'Segoe UI', system-ui, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
+}
+
+#game canvas {
+  display: block;
+  touch-action: none;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e6d0ff;
+  font-size: clamp(18px, 4vmin, 32px);
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 12px #d126ff;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1.5vmin, 14px);
+  width: min(92vw, 720px);
+  max-height: 92vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(14px, 3.5vmin, 34px);
+  background: #000;
+  border: 2px solid var(--neon);
+  box-shadow:
+    0 0 18px rgba(255, 42, 42, 0.55),
+    inset 0 0 14px rgba(255, 42, 42, 0.25);
+  text-align: center;
+}
+
+.panel.end {
+  background: #141414;
+}
+
+.item {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: clamp(8px, 2vmin, 18px) 8px;
+  color: var(--neon);
+  font: inherit;
+  font-size: clamp(22px, 5.5vmin, 46px);
+  text-shadow: 0 0 10px rgba(255, 42, 42, 0.6);
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  color: #ffb3b3;
+  outline: none;
+}
+
+.item.bought {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.item.too-expensive {
+  opacity: 0.6;
+}
+
+.points {
+  color: #fff;
+  font-size: clamp(18px, 4vmin, 34px);
+  padding-bottom: clamp(4px, 1.5vmin, 12px);
+}
+
+.title {
+  color: var(--neon);
+  font-size: clamp(28px, 7.5vmin, 68px);
+  text-shadow: 0 0 14px rgba(255, 42, 42, 0.7);
+}
+
+.reward {
+  color: var(--neon);
+  font-size: clamp(20px, 5vmin, 44px);
+  padding: clamp(8px, 3vmin, 30px) 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 4px 18px;
+}
+
+.row .item {
+  font-size: clamp(18px, 4.2vmin, 36px);
+}
+
+.popup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: pointer;
+}
+
+.popup-image {
+  max-width: 100%;
+  max-height: 100%;
+}

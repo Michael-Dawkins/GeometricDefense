@@ -1,5 +1,6 @@
 // createApp(options) -> request handler. All state lives in the returned instance.
 import { mkdirSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveConfig } from './config.mjs';
 import { AbortedError, HttpError, clientIp, isJsonContentType, parseJson, readBody, sendBuffer, sendJson } from './http.mjs';
@@ -70,7 +71,22 @@ export function createApp(options = {}) {
   async function route(req, res) {
     const target = req.url || '/';
     const cut = target.search(/[?#]/);
-    const pathname = cut === -1 ? target : target.slice(0, cut);
+    let pathname = cut === -1 ? target : target.slice(0, cut);
+
+    // Each version of the game lives in its own folder ("/city-of-light/") and
+    // calls the API relative to it: "/city-of-light/api/..." is "/api/...".
+    const scoped = /^\/[a-z0-9][a-z0-9-]*(\/api(?:\/.*)?)$/.exec(pathname);
+    if (scoped) pathname = scoped[1];
+
+    // "/v2" -> "/v2/", so that the relative addresses inside the page resolve.
+    if (/^\/[a-z0-9][a-z0-9-]*$/.test(pathname) && pathname !== '/healthz' && pathname !== '/api') {
+      const page = path.join(config.staticDir, pathname.slice(1), 'index.html');
+      if (await stat(page).then((s) => s.isFile(), () => false)) {
+        res.writeHead(301, { Location: pathname + '/' + (cut === -1 ? '' : target.slice(cut)) });
+        res.end();
+        return;
+      }
+    }
 
     if (pathname === '/healthz') {
       allow(req, 'GET', 'HEAD');

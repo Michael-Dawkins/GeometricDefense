@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Geometric Defense — choose a version of the neon tower defense" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <title>Geometric Defense</title>
+    <link rel="stylesheet" href="./launcher.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Geometric <span>Defense</span></h1>
+        <p>One game, three ages. Choose your version.</p>
+      </header>
+      <!-- One card per folder of the repository; the build puts each game next to this page. -->
+      <ol class="versions">
+        <li class="card cyan">
+          <a href="./original/" data-version="original">
+            <div class="shot"><img src="./shots/original.jpg" alt="" loading="lazy" /></div>
+            <div class="text">
+              <small>2015 → web</small>
+              <h2>Original</h2>
+              <p>The Unity game from 2015, ported as it was: same maps, same numbers, same rules.</p>
+              <span class="play">Play</span>
+            </div>
+          </a>
+        </li>
+        <li class="card yellow">
+          <a href="./v2/" data-version="v2">
+            <div class="shot"><img src="./shots/v2.jpg" alt="" loading="lazy" /></div>
+            <div class="text">
+              <small>Reworked</small>
+              <h2>V2</h2>
+              <p>Linked towers, new enemies, composed waves, giants, effects and a generated soundtrack.</p>
+              <span class="play">Play</span>
+            </div>
+          </a>
+        </li>
+        <li class="card magenta">
+          <a href="./city-of-light/" data-version="city-of-light">
+            <div class="shot"><img src="./shots/city-of-light.jpg" alt="" loading="lazy" /></div>
+            <div class="text">
+              <small>The remake · v1</small>
+              <h2>City of Light</h2>
+              <p>A voiced campaign in four acts: characters, abilities, evolutions, a Lab and a final boss.</p>
+              <span class="play">Play</span>
+            </div>
+          </a>
+        </li>
+      </ol>
+      <footer>Each version keeps its own progress.</footer>
+    </main>
+    <script>
+      // Arrow keys move between the cards; Enter opens the one in focus.
+      const links = [...document.querySelectorAll('.card a')];
+      addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const at = links.indexOf(document.activeElement);
+        links[(at + step + links.length) % links.length].focus();
+      });
+    </script>
+  </body>
+</html>

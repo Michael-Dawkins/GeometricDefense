@@ -148,3 +148,6 @@ missing tracks were generated. Always read `GET /v1/user/subscription` before a 
 - Open: a human playtest of the balance and of the audio.
 - 2026-11-29 (later): Michael raised the ElevenLabs ceiling; the 8 missing tracks were generated and wired
   (battle themes per act, boss, victory and defeat jingles, ending theme).
+- 2026-11-29 (evening): the repository became a monorepo of three versions (`original/`, `v2/`,
+  `city-of-light/`) behind a version chooser (`launcher/`); paths in this plan are relative to
+  `city-of-light/`.

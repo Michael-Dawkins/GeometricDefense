@@ -16,6 +16,8 @@ describe('static files', () => {
     s = await startApp({
       files: {
         'index.html': INDEX,
+        'v2/index.html': '<!doctype html><title>v2</title>',
+        'v2/assets/index-9f8e7d6c.js': BUNDLE,
         'assets/index-a1b2c3d4.js': BUNDLE,
         'assets/index-a1b2c3d4.css': 'body{margin:0}',
         'assets/logo-ffff.png': Buffer.from([0x89, 0x50, 0x4e, 0x47]),
@@ -40,6 +42,24 @@ describe('static files', () => {
     assert.equal(r.headers['x-content-type-options'], 'nosniff');
     assert.equal(r.headers['referrer-policy'], 'no-referrer');
     assert.ok(r.headers.etag);
+  });
+
+  it('serves a version folder: its page, a redirect without the slash, its hashed bundles', async () => {
+    const page = await s.raw('GET', '/v2/');
+    assert.equal(page.status, 200);
+    assert.match(page.body.toString(), /<title>v2<\/title>/);
+    const bare = await s.raw('GET', '/v2?x=1');
+    assert.equal(bare.status, 301);
+    assert.equal(bare.headers.location, '/v2/?x=1');
+    const bundle = await s.raw('GET', '/v2/assets/index-9f8e7d6c.js');
+    assert.equal(bundle.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal((await s.raw('GET', '/audio')).status, 404);
+  });
+
+  it('answers the API under a version folder too', async () => {
+    const r = await s.raw('GET', '/v2/api/save/0123456789abcdef0123456789abcdef');
+    assert.equal(r.status, 404);
+    assert.match(r.headers['content-type'], /json/);
   });
 
   it('ignores the query string', async () => {
