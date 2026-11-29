@@ -1,1 +1,44 @@
-{"maps":[{"label":"Flappy defense","resourceName":"flappy"},{"label":"Zones","resourceName":"zones"},{"label":"Neon hall","resourceName":"hall"},{"label":"Diamond","resourceName":"diamond"}]}
+{
+ "maps": [
+  {
+   "label": "Flappy defense",
+   "resourceName": "flappy",
+   "difficulty": 0.8
+  },
+  {
+   "label": "Neon hall",
+   "resourceName": "hall",
+   "difficulty": 0.85
+  },
+  {
+   "label": "Open field",
+   "resourceName": "field",
+   "difficulty": 0.9
+  },
+  {
+   "label": "Zones",
+   "resourceName": "zones",
+   "difficulty": 1.0
+  },
+  {
+   "label": "Serpent",
+   "resourceName": "serpent",
+   "difficulty": 1.1
+  },
+  {
+   "label": "Twin gates",
+   "resourceName": "gates",
+   "difficulty": 1.15
+  },
+  {
+   "label": "Fortress",
+   "resourceName": "fortress",
+   "difficulty": 1.25
+  },
+  {
+   "label": "Diamond",
+   "resourceName": "diamond",
+   "difficulty": 1.35
+  }
+ ]
+}

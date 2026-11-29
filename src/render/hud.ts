@@ -17,13 +17,16 @@ export type HudTarget =
   | 'menu:settings'
   | 'menu:maps'
   | 'menu:upgrades'
+  | 'menu:guide'
   | `tower:${TowerType}`
   | `booster:${BoosterKind}`;
 
 export interface HudState {
   tileMode: boolean;
-  /** The pause menu (SETTINGS / MAPS / UPGRADES) is showing. */
+  /** The pause menu (MAPS / UPGRADES / GUIDE / SETTINGS) is showing. */
   menu: boolean;
+  /** Tower type picked for tap-to-build, if any. */
+  armed: TowerType | null;
 }
 
 const DAMAGE_LABELS: Record<DamageType, { title: string; hint: string; icon: string }> = {
@@ -33,7 +36,7 @@ const DAMAGE_LABELS: Record<DamageType, { title: string; hint: string; icon: str
 };
 
 const TOWER_TYPES: TowerType[] = ['circle', 'square', 'triangle'];
-const MENU_ITEMS = ['settings', 'maps', 'upgrades'] as const;
+const MENU_ITEMS = ['maps', 'upgrades', 'guide', 'settings'] as const;
 
 interface TowerButton {
   type: TowerType;
@@ -87,7 +90,11 @@ export class HudView {
   private menuBottom = 0;
   private deltas: { text: Text; age: number }[] = [];
   private clock = 0;
-  private state: HudState = { tileMode: false, menu: true };
+  private state: HudState = { tileMode: false, menu: true, armed: null };
+  private armedRing = new Graphics();
+  private countdownBar = new Graphics();
+  private waveBarRect: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private title!: Text;
 
   constructor(
     private readonly game: Game,
@@ -106,7 +113,9 @@ export class HudView {
     this.selectorBack = new Graphics();
     this.menu = new Container();
     this.menuBack = new Graphics();
-    this.root.addChild(this.bar, this.selectorBack);
+    this.armedRing = new Graphics();
+    this.countdownBar = new Graphics();
+    this.root.addChild(this.bar, this.selectorBack, this.armedRing, this.countdownBar);
 
     const { u, width, height, compact } = layout;
     const font = (size: number) => ({ fontFamily: 'Exo', fontSize: Math.max(9, size * u), fill: 0xffffff });
@@ -206,6 +215,8 @@ export class HudView {
     const waveX = compact ? left(p.wave) : centre(p.wave);
     this.waveText = text('', statSize, waveX, row(0, p.v), 0.5);
     this.startWave = text('START WAVE!', compact ? 34 : 32, waveX, row(0, p.v + (compact ? 58 : 52)), 0.5);
+    const barWidth = (compact ? 240 : 210) * u;
+    this.waveBarRect = { x: waveX - barWidth / 2, y: row(0, p.v + (compact ? 30 : 26)), w: barWidth, h: Math.max(2, 4 * u) };
     hit('wave', around(waveX, row(0, HUD_ROW / 2), 280 * u, HUD_ROW * u));
 
     add(icon('heart', right(p.heart), row(0, p.v), iconSize));
@@ -214,20 +225,33 @@ export class HudView {
     this.moneyText = text('', statSize, right(p.dollar) + gap, row(0, p.v));
 
     // --- pause menu and play / pause button
-    const mu = compact ? Math.min(u * 1.5, height / 1100) : Math.max(u, Math.min(0.75, height / 800));
-    const panelW = 506 * mu;
-    const panelH = 441 * mu;
+    const mu = compact ? Math.min(u * 1.5, height / 1250) : Math.max(u, Math.min(0.75, height / 900));
+    const panelW = 560 * mu;
+    const panelH = 610 * mu;
     const panelX = (width - panelW) / 2;
     this.menuBottom = panelH;
     this.menu.addChild(this.menuBack);
     this.menuBack.rect(panelX, 0, panelW, panelH).fill({ color: 0xffffff, alpha: 1 });
+    this.title = new Text({
+      text: 'GEOMETRIC DEFENSE',
+      style: { fontFamily: 'Exo', fontSize: 46 * mu, fill: 0xffffff, letterSpacing: 5 * mu },
+    });
+    this.title.anchor.set(0.5);
+    this.title.position.set(width / 2, 70 * mu);
+    this.menu.addChild(this.title);
+    this.menu.addChild(
+      new Graphics()
+        .moveTo(width / 2 - 200 * mu, 118 * mu)
+        .lineTo(width / 2 + 200 * mu, 118 * mu)
+        .stroke({ width: Math.max(1, 3 * mu), color: 0xffffff, alpha: 0.5 }),
+    );
     MENU_ITEMS.forEach((item, i) => {
       const label = new Text({
         text: item.toUpperCase(),
-        style: { fontFamily: 'Exo', fontSize: 60 * mu, fill: 0xffffff },
+        style: { fontFamily: 'Exo', fontSize: 58 * mu, fill: 0xffffff },
       });
       label.anchor.set(0.5);
-      const y = (129 + i * 109) * mu;
+      const y = (195 + i * 108) * mu;
       label.position.set(width / 2, y);
       this.menu.addChild(label);
       this.tinted.push(label);
@@ -333,7 +357,42 @@ export class HudView {
     setText(this.livesText, String(game.lives));
     setText(this.moneyText, String(game.money));
     this.startWave.visible = game.canStartWave;
-    this.startWave.alpha = Math.abs(Math.cos(this.clock * 1.5));
+    this.startWave.alpha = 0.45 + 0.55 * Math.abs(Math.cos(this.clock * 2.2));
+    const bonus = game.earlyBonus;
+    const bossNext = SPAWN.megaWaves.includes(game.spawner.wave + 1);
+    setText(this.startWave, bonus > 0 ? `${bossNext ? 'BOSS' : 'NEXT'} WAVE  +${bonus}` : bossNext ? 'BOSS WAVE!' : 'START WAVE!');
+    if (game.canStartWave && bossNext) this.startWave.tint = 0xff6a6a;
+    const countdown = game.spawner.countdown;
+    this.countdownBar.clear();
+    if (game.canStartWave && countdown !== null) {
+      const wb = this.waveBarRect;
+      this.countdownBar
+        .rect(wb.x, wb.y, wb.w, wb.h)
+        .fill({ color: 0xffffff, alpha: 0.15 })
+        .rect(wb.x, wb.y, wb.w * Math.max(0, countdown / SPAWN.countdown), wb.h)
+        .fill({ color: light, alpha: 0.9 });
+    } else if (!game.spawner.waiting && game.spawner.total > 0) {
+      // While a wave is coming in, the bar shows how much of it is still to spawn.
+      const wb = this.waveBarRect;
+      this.countdownBar
+        .rect(wb.x, wb.y, wb.w, wb.h)
+        .fill({ color: 0xffffff, alpha: 0.12 })
+        .rect(wb.x, wb.y, wb.w * (1 - game.spawner.progress / game.spawner.total), wb.h)
+        .fill({ color: 0xff5a5a, alpha: 0.8 });
+    }
+    this.livesText.tint = game.lives <= 3 ? 0xff5a5a : light;
+    this.title.tint = toHex(pair.core);
+
+    this.armedRing.clear();
+    const armed = state.armed && !state.tileMode ? this.towerButtons.find((b) => b.type === state.armed) : undefined;
+    if (armed) {
+      const r = armed.rect;
+      const inset = 6 * layout.u;
+      this.armedRing
+        .roundRect(r.x + inset, r.y + inset, r.w - 2 * inset, r.h - 2 * inset, 14 * layout.u)
+        .fill({ color: toHex(pair.glow), alpha: 0.16 + 0.06 * Math.sin(this.clock * 6) })
+        .stroke({ width: Math.max(1, 3 * layout.u), color: toHex(pair.core), alpha: 0.9 });
+    }
 
     this.menu.visible = state.menu;
     const target = game.playing ? 0 : 1;

@@ -1,12 +1,14 @@
 import type { Application } from 'pixi.js';
 import { Sound } from './audio';
-import { findMap } from './data/maps';
+import { MAPS, findMap } from './data/maps';
 import type { Progress, UpgradeName } from './meta/progress';
 import { FieldView, type Ghost, inRect } from './render/field';
 import { type HudTarget, HudView } from './render/hud';
 import { type Layout, computeLayout, screenToWorldX, screenToWorldY } from './render/layout';
 import { Game } from './sim/game';
+import { damageTypeColor, rgb } from './sim/color';
 import { CELL, type BoosterKind, type Cell, type Tower, type TowerType } from './sim/types';
+import { SPAWN } from './sim/values';
 import { Panels } from './ui/panels';
 
 const FUNNY_MESSAGES = [
@@ -31,6 +33,7 @@ type Press =
   | { kind: 'upgrade' }
   | { kind: 'sell' }
   | { kind: 'tower'; tower: Tower }
+  | { kind: 'armed' }
   | { kind: 'empty' };
 
 /** Wires the simulation, the views, the menus and the player's input together. */
@@ -43,6 +46,8 @@ export class App {
 
   selected: Tower | null = null;
   tileMode = false;
+  /** Tower picked for tap-to-build: every tap on a free cell builds one. */
+  armed: TowerType | null = null;
 
   private layout!: Layout;
   private ghost: Ghost | null = null;
@@ -58,11 +63,14 @@ export class App {
     readonly progress: Progress,
   ) {
     this.sound.enabled = progress.soundEnabled;
+    this.sound.music.enabled = progress.musicEnabled;
     progress.onChange(() => {
       this.sound.enabled = progress.soundEnabled;
+      this.sound.music.enabled = progress.musicEnabled;
     });
 
-    this.game.loadMap(findMap(progress.lastMap).data, () => ({ ...progress.boosters }));
+    const first = findMap(progress.lastMap);
+    this.game.loadMap(first.data, () => progress.gameSetup(), first.difficulty);
     this.game.drainEvents();
 
     this.field = new FieldView(this.game);
@@ -95,13 +103,14 @@ export class App {
   loadMap(id: string): void {
     const map = findMap(id);
     this.progress.setLastMap(map.id);
-    this.game.loadMap(map.data);
+    this.game.loadMap(map.data, undefined, map.difficulty);
   }
 
   private resetProgress(): void {
     this.progress.reset();
     this.game.damageType = 'antimatter';
     this.tileMode = false;
+    this.armed = null;
     this.loadMap(this.progress.lastMap);
   }
 
@@ -145,35 +154,77 @@ export class App {
           this.field.resetTiles();
           this.relayout();
           break;
+        case 'waveStarted': {
+          const last = event.wave === SPAWN.waves;
+          const label = event.boss ? (last ? 'FINAL BOSS' : 'BOSS WAVE') : `WAVE ${event.wave}`;
+          this.field.showBanner(label, event.boss ? rgb(1, 0.1, 0.1) : damageTypeColor(this.game.damageType));
+          this.sound.music.stinger(event.boss ? 'boss' : 'wave');
+          break;
+        }
+        case 'lifeLost':
+          this.sound.music.stinger('lifeLost');
+          if (typeof navigator.vibrate === 'function') navigator.vibrate(event.lives <= 3 ? [60, 40, 60] : 50);
+          break;
         case 'win':
           this.onWin();
           break;
         case 'gameOver':
-          this.panels.openEndGame(false, FUNNY_MESSAGES[Math.floor(Math.random() * FUNNY_MESSAGES.length)]);
+          this.sound.music.stinger('lose');
+          this.panels.openEndGame({
+            won: false,
+            stars: 0,
+            score: 0,
+            newBest: false,
+            lines: [FUNNY_MESSAGES[Math.floor(Math.random() * FUNNY_MESSAGES.length)]],
+            next: null,
+          });
           break;
         default:
           break;
       }
     }
 
+    this.updateMusic();
     const paused = !this.game.playing;
-    const dimTarget = paused && !this.drag ? 1 : 0;
+    const building = this.drag !== null || this.armed !== null;
+    const dimTarget = paused && !building ? 1 : 0;
     this.dim += Math.max(-dt * 6, Math.min(dt * 6, dimTarget - this.dim));
     this.field.update(simDt, dt, this.selected, this.ghost, this.dim);
-    this.hud.update(dt, { tileMode: this.tileMode, menu: paused && !this.drag });
+    this.hud.update(dt, { tileMode: this.tileMode, menu: paused && !building, armed: this.armed });
+  }
+
+  /** The music follows the action: calm when paused, full when the map is crowded. */
+  private updateMusic(): void {
+    const game = this.game;
+    let level = 0.12;
+    if (game.playing) {
+      const enemies = game.enemies.length;
+      if (enemies === 0 && game.spawner.waiting) level = 0.3;
+      else level = 0.5 + Math.min(0.25, enemies / 40) + (game.spawner.wave / SPAWN.waves) * 0.2;
+      if (game.enemies.some((enemy) => enemy.mega)) level = 1;
+    }
+    this.sound.music.setIntensity(Math.min(1, level));
+    this.sound.music.setSpeed(game.timeScale);
   }
 
   private onWin(): void {
-    const reward = this.progress.winReward();
-    let message: string;
-    if (reward.kind === 'points') {
-      message = `You won ${reward.amount} upgrade points!`;
-    } else {
-      message = `You won 1 ${reward.booster} booster!`;
-      this.game.boosters[reward.booster]++;
-      if (reward.first) this.panels.showTutorial(`${reward.booster}-booster`);
+    const game = this.game;
+    const stars = game.lives >= game.maxLives ? 3 : game.lives >= game.maxLives / 2 ? 2 : 1;
+    const ids = MAPS.map((m) => m.id);
+    const index = ids.indexOf(this.progress.lastMap);
+    const nextWasLocked = index >= 0 && index + 1 < MAPS.length && !this.progress.mapUnlocked(ids, index + 1);
+    const reward = this.progress.winReward(this.progress.lastMap, stars, game.score);
+    const lines = [`+${reward.points} upgrade points`];
+    if (reward.booster) {
+      lines.push(`+1 ${reward.booster} booster tile`);
+      game.boosters[reward.booster]++;
+      if (reward.firstBooster) this.panels.showTutorial(`${reward.booster}-booster`);
     }
-    this.panels.openEndGame(true, message);
+    const next = index >= 0 && index + 1 < MAPS.length ? MAPS[index + 1] : null;
+    if (next && nextWasLocked) lines.push(`New map: ${next.label}`);
+    this.sound.music.stinger('win');
+    this.field.celebrate(7);
+    this.panels.openEndGame({ won: true, stars, score: game.score, newBest: reward.newBest, lines, next });
   }
 
   // ----------------------------------------------------------------- input
@@ -200,15 +251,64 @@ export class App {
     });
     canvas.addEventListener('pointercancel', () => this.cancelPointer());
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-    window.addEventListener('keydown', (event) => {
-      if (event.code !== 'Space' || event.repeat || this.panels.isOpen) return;
-      event.preventDefault();
-      this.sound.unlock();
-      this.activate('pause');
+    canvas.addEventListener('pointerleave', () => {
+      if (!this.drag) this.ghost = null;
     });
+    window.addEventListener('keydown', (event) => this.keyDown(event));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.cancelPointer();
     });
+  }
+
+  private keyDown(event: KeyboardEvent): void {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'Escape') {
+      if (this.panels.isOpen) this.panels.close();
+      this.armed = null;
+      this.selected = null;
+      this.ghost = null;
+      return;
+    }
+    if (this.panels.isOpen) return;
+    this.sound.unlock();
+    const towers: Record<string, TowerType> = { Digit1: 'circle', Digit2: 'square', Digit3: 'triangle' };
+    const tower = towers[event.code];
+    if (tower) {
+      if (this.progress.towerUnlocked(tower)) this.arm(this.armed === tower ? null : tower);
+      return;
+    }
+    switch (event.code) {
+      case 'Space':
+        event.preventDefault();
+        this.activate('pause');
+        break;
+      case 'KeyQ':
+      case 'Tab':
+        event.preventDefault();
+        this.activate('damage');
+        break;
+      case 'KeyN':
+      case 'Enter':
+        this.activate('wave');
+        break;
+      case 'KeyF':
+        this.activate('time');
+        break;
+      case 'KeyU':
+        if (this.selected) this.game.upgradeTower(this.selected);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private arm(type: TowerType | null): void {
+    this.armed = type;
+    this.ghost = null;
+    if (type) {
+      this.tileMode = false;
+      this.selected = null;
+    }
   }
 
   /** Cell under the pointer. A finger aims one cell above itself, as in the original. */
@@ -247,28 +347,60 @@ export class App {
       this.press = { kind: 'sell' };
       return;
     }
-    const tower = this.cellAt(x, y, false)?.tower ?? null;
+    const cell = this.cellAt(x, y, false);
+    const tower = cell?.tower ?? null;
     if (tower) {
       this.press = { kind: 'tower', tower };
       this.game.pressTower(tower);
+    } else if (this.armed && cell) {
+      // Tap-to-build: the armed tower goes where the player taps.
+      this.selected = null;
+      this.game.placeTower(this.armed, cell);
+      this.updateArmedGhost(x, y);
+      this.press = { kind: 'armed' };
     } else {
       this.press = { kind: 'empty' };
     }
   }
 
   pointerMove(x: number, y: number, pointer: number, touch: boolean): void {
-    if (this.drag && this.drag.pointer === pointer) this.updateGhost(x, y, touch);
+    if (this.drag) {
+      if (this.drag.pointer === pointer) this.updateGhost(x, y, touch);
+    } else if (this.armed && !touch) {
+      this.updateArmedGhost(x, y);
+    }
+  }
+
+  /** With a mouse, the armed tower follows the cursor. */
+  private updateArmedGhost(x: number, y: number): void {
+    const type = this.armed;
+    if (!type || this.hud.overBar(y)) {
+      this.ghost = null;
+      return;
+    }
+    const cell = this.cellAt(x, y, false);
+    if (!cell || cell.tower) {
+      this.ghost = null;
+      return;
+    }
+    const path = this.game.previewPath(cell);
+    this.ghost = { kind: 'tower', type, cell, valid: this.game.canAfford(type) && path !== null, path };
   }
 
   pointerUp(x: number, y: number, pointer: number, touch: boolean): void {
     const drag = this.drag;
     if (drag) {
       if (drag.pointer !== pointer) return;
+      this.drag = null;
+      this.ghost = null;
+      if (drag.kind === 'tower' && this.hud.hit(x, y) === `tower:${drag.type}`) {
+        // Released on the button itself: a tap, which arms the tower.
+        this.arm(this.armed === drag.type ? null : drag.type);
+        return;
+      }
       const cell = this.cellAt(x, y, touch);
       if (drag.kind === 'tower') this.game.placeTower(drag.type, cell);
       else this.game.placeBooster(drag.booster, cell);
-      this.drag = null;
-      this.ghost = null;
       return;
     }
     const press = this.press;
@@ -299,6 +431,8 @@ export class App {
         }
         break;
       }
+      case 'armed':
+        break;
       case 'empty':
         this.selected = null;
         break;
@@ -317,8 +451,8 @@ export class App {
     if (!drag) return;
     const cell = this.cellAt(x, y, touch);
     if (drag.kind === 'tower') {
-      const valid = this.game.canAfford(drag.type) && this.game.canPlaceTower(cell);
-      this.ghost = { kind: 'tower', type: drag.type, cell, valid };
+      const path = this.game.previewPath(cell);
+      this.ghost = { kind: 'tower', type: drag.type, cell, valid: this.game.canAfford(drag.type) && path !== null, path };
     } else {
       this.ghost = { kind: 'booster', booster: drag.booster, cell, valid: this.game.canPlaceBooster(drag.booster, cell) };
     }
@@ -329,6 +463,7 @@ export class App {
     switch (target) {
       case 'tiles':
         this.tileMode = !this.tileMode;
+        this.armed = null;
         break;
       case 'damage':
         this.game.damageType = this.progress.nextDamageType(this.game.damageType);
@@ -356,6 +491,10 @@ export class App {
       case 'menu:upgrades':
         blip();
         this.panels.openUpgrades();
+        break;
+      case 'menu:guide':
+        blip();
+        this.panels.openGuide();
         break;
       default:
         break;

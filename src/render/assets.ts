@@ -1,4 +1,4 @@
-import { Assets, Texture } from 'pixi.js';
+import { Assets, Graphics, Rectangle, type Renderer, Texture } from 'pixi.js';
 
 const SPRITES = [
   'bullet',
@@ -51,6 +51,50 @@ export async function loadAssets(): Promise<void> {
   document.fonts.add(loaded);
 }
 
+const generated = new Map<string, Texture>();
+
 export function tex(name: string): Texture {
-  return Assets.get<Texture>(name);
+  return generated.get(name) ?? Assets.get<Texture>(name);
+}
+
+function polygon(sides: number, radius: number, rotation: number): number[] {
+  const points: number[] = [];
+  for (let i = 0; i < sides; i++) {
+    const a = rotation + (i * 2 * Math.PI) / sides;
+    points.push(50 + radius * Math.cos(a), 50 + radius * Math.sin(a));
+  }
+  return points;
+}
+
+/**
+ * The enemies added in the web version have no sprite: they are drawn here in
+ * the style of the original ones (thin outline, filled when elite, soft glow).
+ */
+export function buildShapeTextures(renderer: Renderer): void {
+  const shapes: Record<string, number[]> = {
+    diamond: polygon(4, 30, 0),
+    hexagon: polygon(6, 27, 0),
+  };
+  const frame = new Rectangle(0, 0, 100, 100);
+  const bake = (name: string, g: Graphics) => {
+    generated.set(name, renderer.generateTexture({ target: g, frame, resolution: 1, antialias: true }));
+    g.destroy();
+  };
+  for (const [name, points] of Object.entries(shapes)) {
+    bake(`enemy-${name}-center`, new Graphics().poly(points).stroke({ width: 5, color: 0xffffff, join: 'miter' }));
+    bake(`enemy-${name}-center-boss`, new Graphics().poly(points).fill(0xffffff));
+    const glow = new Graphics();
+    for (let width = 26; width >= 5; width -= 3) {
+      glow.poly(points).stroke({ width, color: 0xffffff, alpha: 0.075, join: 'round' });
+    }
+    bake(`enemy-${name}-glow`, glow);
+  }
+  // A soft round spark for particles.
+  const spark = new Graphics();
+  for (let r = 16; r >= 2; r -= 2) spark.circle(16, 16, r).fill({ color: 0xffffff, alpha: 0.16 });
+  generated.set(
+    'spark',
+    renderer.generateTexture({ target: spark, frame: new Rectangle(0, 0, 32, 32), resolution: 1, antialias: true }),
+  );
+  spark.destroy();
 }

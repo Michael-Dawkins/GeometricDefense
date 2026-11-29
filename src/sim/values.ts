@@ -1,7 +1,7 @@
-import type { DamageType, TowerType } from './types';
+import type { DamageType, EnemyType, TowerType } from './types';
 
-// Every number here comes from the original Unity project (Values.cs, the
-// prefabs and the main scene).
+// The numbers started from the original Unity project (Values.cs, the prefabs
+// and the main scene) and were then rebalanced for the web version.
 
 export interface TowerLevelStats {
   damage: number;
@@ -22,11 +22,12 @@ export const TOWER_LEVELS: Record<TowerType, TowerLevelStats[]> = {
     { damage: 28, cellRange: 1, shootingRate: 0 },
     { damage: 60, cellRange: 1, shootingRate: 0 },
   ],
+  // A triangle turns towards its target and fires three piercing lasers.
   triangle: [
-    { damage: 12, cellRange: 1, shootingRate: 0 },
-    { damage: 22, cellRange: 1, shootingRate: 0 },
-    { damage: 40, cellRange: 1, shootingRate: 0 },
-    { damage: 90, cellRange: 1, shootingRate: 0 },
+    { damage: 14, cellRange: 1.2, shootingRate: 1 },
+    { damage: 26, cellRange: 1.3, shootingRate: 1.25 },
+    { damage: 46, cellRange: 1.4, shootingRate: 1.6 },
+    { damage: 90, cellRange: 1.6, shootingRate: 2 },
   ],
 };
 
@@ -50,16 +51,47 @@ export const BASE_LIVES = 10;
 
 export const SPAWN = {
   everySeconds: 1.7,
-  waves: 7,
+  /** Enemies come a little faster with every wave. */
+  fasterPerWave: 0.06,
+  waves: 10,
   firstWaveSize: 10,
   addedPerWave: 2,
-  hpMultiplier: 1.4,
+  hpMultiplier: 1.34,
   baseLife: 100,
   bossChance: 0.05,
   bossHpMultiplier: 2.5,
   bossSpeedDivider: 1.5,
   bossScaleMultiplier: 1.3,
+  /** Seconds between the last spawn of a wave and the automatic next wave. */
+  countdown: 18,
+  /** A giant closes these waves. */
+  megaWaves: [5, 10],
+  megaHpMultiplier: 11,
+  megaSpeedDivider: 1.9,
+  megaScaleMultiplier: 2.5,
+  megaLives: 5,
 };
+
+/** How enemy kinds differ from the plain ones. `from` is the first wave they appear in. */
+export const ENEMY_KINDS: Record<
+  EnemyType,
+  { from: number; weight: number; hp: number; speed: number; scale: number }
+> = {
+  triangle: { from: 1, weight: 3, hp: 1, speed: 1, scale: 1 },
+  square: { from: 1, weight: 2, hp: 1, speed: 1, scale: 1 },
+  circle: { from: 2, weight: 2.5, hp: 1, speed: 1, scale: 1 },
+  // Splits into two fast shards.
+  diamond: { from: 3, weight: 2, hp: 0.9, speed: 1.1, scale: 1 },
+  // Heavy and impossible to slow down.
+  hexagon: { from: 5, weight: 1.6, hp: 2.3, speed: 0.72, scale: 1.2 },
+};
+
+export const SHARD = { count: 2, hp: 0.35, speed: 1.45, scale: 0.62 };
+
+/** Bonus for towers that touch both other shapes, in percent. */
+export const TRINITY_BONUS = 20;
+/** Share of a neighbour's damage that also charges an adjacent ion tower. */
+export const ION_LINK_SHARE = 0.5;
 
 export const ENEMY = {
   speed: 0.5,

@@ -5,7 +5,7 @@ export const CELL = 0.4;
 
 export type DamageType = 'plasma' | 'antimatter' | 'ion';
 export type TowerType = 'circle' | 'square' | 'triangle';
-export type EnemyType = 'circle' | 'square' | 'triangle';
+export type EnemyType = 'circle' | 'square' | 'triangle' | 'diamond' | 'hexagon';
 export type TileType = 'normal' | 'obstacle' | 'damageBooster' | 'rangeBooster';
 export type BoosterKind = 'damage' | 'range';
 
@@ -20,7 +20,13 @@ export type SoundKey =
   | 'SquareHealing'
   | 'TowerUpgrade'
   | 'TriangleIonCharge'
-  | 'TriangleShoot';
+  | 'TriangleShoot'
+  // Synthesised, no file behind them
+  | 'Pop'
+  | 'BigPop'
+  | 'Build'
+  | 'Sell'
+  | 'Bonus';
 
 export interface Rgb {
   r: number;
@@ -44,7 +50,17 @@ export interface Cell {
 export interface Enemy {
   id: number;
   type: EnemyType;
+  /** Elite: tougher, slower, bigger version met at random. */
   boss: boolean;
+  /** The giant that closes a boss wave. */
+  mega: boolean;
+  /** Small fragment left by a diamond; it does not split again. */
+  shard: boolean;
+  slowImmune: boolean;
+  /** Lives taken when it reaches the base. */
+  livesCost: number;
+  /** Simulation time of its birth, for the spawn animation. */
+  born: number;
   x: number;
   y: number;
   /** Unity localScale (0.3, or 0.39 for a boss). */
@@ -95,14 +111,22 @@ export interface Tower {
   attacking: boolean;
   /** Sum of the boosts given by adjacent plasma towers, in percent. */
   plasmaBoost: number;
+  /** An antimatter neighbour makes this tower's hits slow enemies too. */
+  slowLink: boolean;
+  /** Ion neighbours: they collect charge from the damage this tower deals. */
+  ionLinks: Tower[];
+  /** Next to both other shapes: damage bonus. */
+  trinity: boolean;
+  /** Where a triangle points, in degrees. */
+  aim: number;
+  builtAt: number;
+  upgradedAt: number;
   /** Ion charge level (only used by ion towers). */
   charge: number;
   /** Simulation time at which the player started pressing the tower. */
   holdStart: number | null;
   /** True once the press lasted long enough to start an ion charge. */
   charging: boolean;
-  /** Per trigger zone, ids of the enemies currently inside (triangle). */
-  zones: Set<number>[];
   /** Simulation time of the last shot, for the recoil animation. */
   lastShot: number;
 }
@@ -114,6 +138,7 @@ export interface Bullet {
   speed: number;
   damage: number;
   damageType: DamageType;
+  slows: boolean;
   /** Half size of the collision box. */
   half: number;
   /** Unity localScale of the sprite. */
@@ -134,6 +159,7 @@ export interface Laser {
   width: number;
   damage: number;
   damageType: DamageType;
+  slows: boolean;
   color: Rgb;
   ion: boolean;
   /** Ids of the enemies currently overlapping the beam. */
@@ -145,11 +171,19 @@ export type GameEvent =
   | { type: 'sound'; key: SoundKey }
   | { type: 'tileEnter'; cell: number }
   | { type: 'tilePulse'; cells: number[]; color: Rgb; alpha: number; times: number; duration: number }
-  | { type: 'tileStopPulse'; cell: number }
   | { type: 'tilesChanged' }
   | { type: 'shake'; duration: number }
   | { type: 'moneySpent'; amount: number }
   | { type: 'towersChanged' }
+  | { type: 'built'; tower: Tower }
+  | { type: 'upgraded'; tower: Tower }
+  | { type: 'sold'; x: number; y: number; color: Rgb; amount: number }
+  | { type: 'hit'; x: number; y: number; color: Rgb }
+  | { type: 'enemyDied'; x: number; y: number; kind: EnemyType; scale: number; bounty: number; mega: boolean }
+  | { type: 'healed'; x: number; y: number }
+  | { type: 'ionBurst'; x: number; y: number; shape: TowerType }
+  | { type: 'waveStarted'; wave: number; bonus: number; boss: boolean }
+  | { type: 'lifeLost'; x: number; y: number; lives: number }
   | { type: 'win' }
   | { type: 'gameOver' }
   | { type: 'mapLoaded' };

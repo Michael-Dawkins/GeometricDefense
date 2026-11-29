@@ -20,10 +20,6 @@ function newGame(map = 'flappy', seed = 1): Game {
   return game;
 }
 
-function run(game: Game, seconds: number): void {
-  for (let t = 0; t < seconds && game.playing; t += STEP) game.step(STEP);
-}
-
 describe('maps and path finding', () => {
   it('every map has a path from the spawner to the goal', () => {
     for (const map of MAPS) {
@@ -94,7 +90,7 @@ describe('towers', () => {
 
   it('booster tiles raise damage and range', () => {
     const game = new Game(seeded());
-    game.loadMap(findMap('flappy').data, () => ({ damage: 1, range: 1 }));
+    game.loadMap(findMap('flappy').data, () => ({ boosters: { damage: 1, range: 1 }, lives: 10, money: 600 }));
     const a = game.placeTower('circle', game.grid.at(4, 5))!;
     const b = game.placeTower('circle', game.grid.at(4, 7))!;
     expect(game.placeBooster('damage', a.cell)).toBe(true);
@@ -124,7 +120,8 @@ describe('a whole game', () => {
   });
 
   it('pays for kills and can be won', () => {
-    const game = newGame('hall', 7);
+    const game = new Game(seeded(7));
+    game.loadMap(findMap('hall').data, undefined, 0.5);
     game.money = 1e6;
     for (let x = 2; x < 16; x++) {
       for (const y of [3, 5]) {
@@ -135,30 +132,56 @@ describe('a whole game', () => {
     }
     const before = game.money;
     let won = false;
+    let megas = 0;
     game.togglePlayPause();
     for (let i = 0; i < 60 * 900 && !won; i++) {
-      if (game.canStartWave) game.startNextWave();
       game.step(STEP);
-      for (const e of game.drainEvents()) if (e.type === 'win') won = true;
+      for (const e of game.drainEvents()) {
+        if (e.type === 'win') won = true;
+        if (e.type === 'enemyDied' && e.mega) megas++;
+      }
     }
     expect(won).toBe(true);
+    expect(megas).toBe(2); // waves 5 and 10 end with a giant
     expect(game.playing).toBe(false);
     expect(game.lives).toBe(10);
     expect(game.money).toBeGreaterThan(before);
-    expect(game.spawner.wave).toBe(7);
+    expect(game.spawner.wave).toBe(10);
+    expect(game.score).toBeGreaterThan(500);
   });
 
-  it('first wave has 12 enemies of 140 HP worth 14 each', () => {
+  it('waves start by themselves, and calling them early pays', () => {
     const game = newGame('hall', 3);
+    game.lives = 1000; // nothing defends the base in this test
     game.togglePlayPause();
-    run(game, 1);
+    expect(game.spawner.wave).toBe(1);
     expect(game.spawner.total).toBe(12);
-    const enemy = game.enemies[0];
-    expect(enemy.maxHp === 140 || enemy.maxHp === 350).toBe(true);
+    expect(game.earlyBonus).toBe(0);
+    for (let i = 0; i < 60 * 30 && game.spawner.countdown === null; i++) game.step(STEP);
+    expect(game.canStartWave).toBe(true);
+    const bonus = game.earlyBonus;
+    expect(bonus).toBeGreaterThan(20);
     const money = game.money;
-    const worth = enemy.maxHp === 140 ? 14 : 35;
-    game.damageEnemy(enemy, 100000, 'plasma');
-    expect(game.money).toBe(money + worth);
+    game.startNextWave();
+    expect(game.money).toBe(money + bonus);
+    expect(game.spawner.wave).toBe(2);
+    // Left alone, the following wave comes when the countdown runs out.
+    for (let i = 0; i < 60 * 60 && game.spawner.wave === 2 && game.lives > 0; i++) game.step(STEP);
+    expect(game.spawner.wave).toBe(3);
+  });
+
+  it('a harder map has tougher enemies for the same bounty', () => {
+    const easy = newGame('hall', 3);
+    const hard = new Game(seeded(3));
+    hard.loadMap(findMap('hall').data, undefined, 1.5);
+    const a = easy.spawnNow('triangle');
+    const b = hard.spawnNow('triangle');
+    expect(a.maxHp).toBeCloseTo(134);
+    expect(b.maxHp).toBeCloseTo(201);
+    easy.damageEnemy(a, 1e6, 'plasma');
+    hard.damageEnemy(b, 1e6, 'plasma');
+    expect(easy.money).toBe(613);
+    expect(hard.money).toBe(613);
   });
 });
 
@@ -180,10 +203,20 @@ describe('progression', () => {
   it('persists and resets', () => {
     const store = new MemorySaveStore();
     const first = new Progress(store, seeded());
-    first.winReward();
+    const reward = first.winReward('flappy', 3, 1234);
+    expect(reward.points).toBe(25);
+    expect(reward.newBest).toBe(true);
+    first.winReward('flappy', 1, 999); // a worse game does not lower the record
     first.buy('TowerSquare');
+    first.buy('Bastion');
     const second = new Progress(store, seeded());
     expect(second.upgradeMoney).toBe(5);
+    expect(second.stars('flappy')).toBe(3);
+    expect(second.records.flappy.score).toBe(1234);
+    expect(second.mapUnlocked(['flappy', 'hall', 'field'], 1)).toBe(true);
+    expect(second.mapUnlocked(['flappy', 'hall', 'field'], 2)).toBe(false);
+    expect(second.gameSetup().lives).toBe(15);
+    expect(second.gameSetup().money).toBe(600);
     expect(second.towerUnlocked('square')).toBe(true);
     expect(second.towerUnlocked('triangle')).toBe(false);
     second.reset();

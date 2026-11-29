@@ -1,1 +1,28 @@
-{"upgrades":[{"upgradeName":"TowerSquare","upgradeCost":10},{"upgradeName":"TowerTriangle","upgradeCost":10},{"upgradeName":"IonCharge","upgradeCost":20},{"upgradeName":"Plasma","upgradeCost":15}]}
+{
+ "upgrades": [
+  {
+   "upgradeName": "TowerSquare",
+   "upgradeCost": 10
+  },
+  {
+   "upgradeName": "TowerTriangle",
+   "upgradeCost": 10
+  },
+  {
+   "upgradeName": "Plasma",
+   "upgradeCost": 15
+  },
+  {
+   "upgradeName": "IonCharge",
+   "upgradeCost": 20
+  },
+  {
+   "upgradeName": "Funding",
+   "upgradeCost": 25
+  },
+  {
+   "upgradeName": "Bastion",
+   "upgradeCost": 25
+  }
+ ]
+}

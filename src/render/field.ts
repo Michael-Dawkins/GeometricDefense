@@ -23,10 +23,11 @@ import {
 } from '../sim/types';
 import { MAX_TOWER_LEVEL, TOWER_LEVELS, TOWER_SCALE } from '../sim/values';
 import { PPU, TOWER_PPU, tex } from './assets';
+import { Effects } from './effects';
 import { type Layout, worldToScreenX, worldToScreenY } from './layout';
 
 export type Ghost =
-  | { kind: 'tower'; type: TowerType; cell: Cell | null; valid: boolean }
+  | { kind: 'tower'; type: TowerType; cell: Cell | null; valid: boolean; path: Cell[] | null }
   | { kind: 'booster'; booster: BoosterKind; cell: Cell | null; valid: boolean };
 
 export interface Rect {
@@ -58,6 +59,9 @@ interface TowerView {
   spin: number;
   charge: Sprite | null;
   ring: Sprite | null;
+  pips: Graphics;
+  /** Smoothed heading of a triangle, in degrees. */
+  heading: number;
   level: number;
 }
 
@@ -72,6 +76,15 @@ interface EnemyView {
 const TILE_ALPHA = 0.15;
 const TILE_FADE_TIME = 0.6;
 const SHIELD_TINT = toHex(rgb(0.966, 1, 0.75));
+const GOLD = 0xffe066;
+const PATH_COLOR = toHex(rgb(1, 0.38, 0.38));
+const HEAL_COLOR = rgb(0.3, 1, 0.45);
+const FIREWORK_COLORS: Rgb[] = [damageTypeColor('plasma'), damageTypeColor('antimatter'), damageTypeColor('ion')];
+
+function easeOutBack(t: number): number {
+  const k = Math.min(1, Math.max(0, t)) - 1;
+  return 1 + 2.7 * k * k * k + 1.7 * k * k;
+}
 
 function sprite(name: string, additive = false): Sprite {
   const s = new Sprite(tex(name));
@@ -91,7 +104,17 @@ export class FieldView {
   sellHit: Rect | null = null;
 
   private layout!: Layout;
+  private readonly effects = new Effects();
+  private readonly backdrop = new Graphics();
   private readonly tilesLayer = new Container();
+  private readonly pathGraphics = new Graphics();
+  private readonly linkGraphics = new Graphics();
+  private readonly frameFlash = new Graphics();
+  private readonly bannerText = new Text({ text: '', style: { fontFamily: 'Exo', fontSize: 48, fill: 0xffffff } });
+  private banner = { life: 0, total: 1 };
+  private flash = 0;
+  private fireworks = 0;
+  private fireworkTimer = 0;
   private readonly border = new Graphics();
   private readonly underLayer = new Container();
   private readonly marksLayer = new Container();
@@ -117,7 +140,7 @@ export class FieldView {
   private readonly dim = new Graphics();
   private readonly menu = new Container();
   private menuFor: Tower | null = null;
-  private menuLevel = 0;
+  private menuSignature = '';
   private upgradeIcon: Sprite | null = null;
   private upgradeLabel: Text | null = null;
   private dpsLabel: Text | null = null;
@@ -134,13 +157,17 @@ export class FieldView {
 
   constructor(private readonly game: Game) {
     this.world.addChild(
+      this.backdrop,
       this.tilesLayer,
+      this.pathGraphics,
       this.underLayer,
       this.border,
+      this.linkGraphics,
       this.marksLayer,
       this.towersLayer,
       this.enemiesLayer,
       this.shotsLayer,
+      this.effects.glow,
       this.barsLayer,
     );
     this.world.filters = [this.bloom];
@@ -160,7 +187,9 @@ export class FieldView {
     this.underLayer.addChild(this.rangeCircle, this.rangeSquare, this.ghostTile);
     this.shotsLayer.addChild(this.ghostSprite);
 
-    this.overlay.addChild(this.dim, this.menu);
+    this.bannerText.anchor.set(0.5);
+    this.bannerText.visible = false;
+    this.overlay.addChild(this.effects.crisp, this.frameFlash, this.bannerText, this.dim, this.menu);
   }
 
   /** The glow pass is the costly part; slow devices can do without it. */
@@ -175,8 +204,12 @@ export class FieldView {
     this.layout = layout;
     this.world.filterArea = new Rectangle(0, 0, layout.width, layout.height);
     this.bloom.blur = Math.max(3, Math.min(8, layout.scale * 0.07));
+    this.effects.setLayout(layout);
     this.buildTiles();
     this.drawBorder();
+    this.drawBackdrop();
+    this.bannerText.style.fontSize = Math.max(22, Math.min(layout.width * 0.085, layout.hudTop * 0.16));
+    this.bannerText.position.set(layout.width / 2, layout.hudTop * 0.4);
     const grid = this.game.grid;
     const k = (TOWER_SCALE * layout.scale) / TOWER_PPU;
     this.goal.scale.set(k);
@@ -216,9 +249,33 @@ export class FieldView {
     }
   }
 
-  /** Forget tile animations (new map). */
+  /** Forget tile animations and effects (new map). */
   resetTiles(): void {
     this.tileStates = [];
+    this.effects.clear();
+    this.fireworks = 0;
+  }
+
+  /** A big message across the field: "WAVE 3", "BOSS"... */
+  showBanner(label: string, color: Rgb, seconds = 1.8): void {
+    this.bannerText.text = label;
+    this.bannerText.tint = toHex(withSaturation(color, 0.35));
+    this.banner = { life: seconds, total: seconds };
+  }
+
+  /** Celebration: bursts all over the map for a few seconds. */
+  celebrate(seconds: number): void {
+    this.fireworks = seconds;
+  }
+
+  /** A faint grid across the whole screen, as if the map went on for ever. */
+  private drawBackdrop(): void {
+    const { width, hudTop, scale, originX, originY } = this.layout;
+    const cell = CELL * scale;
+    const g = this.backdrop.clear();
+    for (let x = originX % cell; x < width; x += cell) g.moveTo(x, 0).lineTo(x, hudTop);
+    for (let y = originY % cell; y < hudTop; y += cell) g.moveTo(0, y).lineTo(width, y);
+    g.stroke({ width: 1, color: 0xffffff, alpha: 0.045 });
   }
 
   private drawBorder(): void {
@@ -264,6 +321,57 @@ export class FieldView {
           };
         }
         break;
+      case 'hit':
+        this.effects.burst(event.x, event.y, event.color, 4, { speed: 0.9, life: 0.25, size: 0.07 });
+        break;
+      case 'enemyDied': {
+        const big = event.scale / 0.3;
+        this.effects.burst(event.x, event.y, ENEMY_COLOR, event.mega ? 70 : Math.round(10 + 6 * big), {
+          speed: event.mega ? 2.6 : 1.1 + 0.4 * big,
+          life: event.mega ? 1.1 : 0.55,
+          size: event.mega ? 0.16 : 0.09,
+        });
+        this.effects.ring(event.x, event.y, ENEMY_COLOR, 0.05, event.mega ? 1.6 : 0.2 + 0.2 * big, event.mega ? 0.8 : 0.4);
+        if (event.mega) this.effects.ring(event.x, event.y, rgb(1, 1, 1), 0.05, 2.6, 1.1, 0.05);
+        if (event.bounty > 0) this.effects.floater(event.x, event.y, `+${event.bounty}`, GOLD, event.mega ? 1.6 : 1);
+        break;
+      }
+      case 'built': {
+        const color = damageTypeColor(event.tower.damageType);
+        this.effects.ring(event.tower.x, event.tower.y, color, 0.1, 0.5, 0.35);
+        this.effects.burst(event.tower.x, event.tower.y, color, 10, { speed: 0.9, life: 0.4 });
+        break;
+      }
+      case 'upgraded': {
+        const color = damageTypeColor(event.tower.damageType);
+        this.effects.ring(event.tower.x, event.tower.y, color, 0.1, 0.7, 0.5);
+        this.effects.ring(event.tower.x, event.tower.y, rgb(1, 1, 1), 0.05, 0.45, 0.35, 0.02);
+        this.effects.burst(event.tower.x, event.tower.y, color, 18, { speed: 1.4, life: 0.6, angle: Math.PI / 2, spread: 1.6 });
+        break;
+      }
+      case 'sold':
+        this.effects.burst(event.x, event.y, event.color, 14, { speed: 1, life: 0.45 });
+        this.effects.floater(event.x, event.y, `+${event.amount}`, GOLD);
+        break;
+      case 'healed':
+        this.effects.ring(event.x, event.y, HEAL_COLOR, 0.1, 0.6, 0.5);
+        break;
+      case 'ionBurst': {
+        const color = damageTypeColor('ion');
+        this.effects.ring(event.x, event.y, color, 0.1, event.shape === 'square' ? 0.75 : 0.5, 0.45, 0.06);
+        this.effects.burst(event.x, event.y, color, 26, { speed: 2, life: 0.5 });
+        break;
+      }
+      case 'lifeLost':
+        this.flash = 1;
+        this.effects.ring(event.x, event.y, ENEMY_COLOR, 0.1, 1.2, 0.6, 0.07);
+        this.effects.burst(event.x, event.y, ENEMY_COLOR, 24, { speed: 1.8, life: 0.6 });
+        break;
+      case 'waveStarted': {
+        const start = this.game.grid.start;
+        this.effects.ring(this.game.grid.centerX(start), this.game.grid.centerY(start), ENEMY_COLOR, 0.1, 0.9, 0.7, 0.05);
+        break;
+      }
       case 'shake':
         if (this.clock > this.shake.start + this.shake.duration * (4 / 3)) {
           this.shake = { start: this.clock, duration: event.duration, seed: Math.random() * 100 };
@@ -279,14 +387,124 @@ export class FieldView {
   update(simDt: number, realDt: number, selected: Tower | null, ghost: Ghost | null, dim: number): void {
     this.clock += realDt;
     this.updateTiles(simDt);
-    this.updateTowers(simDt);
+    this.updateTowers(simDt, realDt);
     this.updateEnemies();
-    this.updateShots();
+    this.updateShots(simDt);
     this.updateRangeAndGhost(selected, ghost);
+    this.drawPath(ghost && ghost.kind === 'tower' && ghost.cell ? ghost.path : null, ghost !== null && ghost.cell !== null);
+    this.drawLinks();
+    this.updateAmbience(realDt);
+    this.effects.update(realDt);
     this.updateMenu(selected);
     this.dim.alpha = dim;
     this.dim.visible = dim > 0.01;
     this.world.x = this.shakeOffset() * this.layout.scale;
+  }
+
+  /** Dots flowing from the spawner to the base along the enemies' route. */
+  private drawPath(preview: Cell[] | null, previewing: boolean): void {
+    const g = this.pathGraphics.clear();
+    // While a tower is dragged over a cell that would block everything, show no route at all.
+    const path = previewing ? preview : this.game.globalPath;
+    if (!path || path.length < 2) return;
+    const grid = this.game.grid;
+    const s = this.layout.scale;
+    const spacing = 0.2;
+    const radius = Math.max(1.2, 0.022 * s);
+    let offset = (this.clock * 0.45) % spacing;
+    for (let i = 1; i < path.length; i++) {
+      const ax = grid.centerX(path[i - 1]);
+      const ay = grid.centerY(path[i - 1]);
+      const bx = grid.centerX(path[i]);
+      const by = grid.centerY(path[i]);
+      const length = Math.hypot(bx - ax, by - ay);
+      for (; offset < length; offset += spacing) {
+        const t = offset / length;
+        g.circle(this.sx(ax + (bx - ax) * t), this.sy(ay + (by - ay) * t), radius);
+      }
+      offset -= length;
+    }
+    g.fill({ color: previewing ? 0xffffff : PATH_COLOR, alpha: previewing ? 0.75 : 0.5 });
+  }
+
+  /** Energy junctions between towers that touch, and the trinity halo. */
+  private drawLinks(): void {
+    const g = this.linkGraphics.clear();
+    const s = this.layout.scale;
+    const pulse = 0.5 + 0.5 * Math.sin(this.clock * 5);
+    for (const [a, b] of this.game.linkedPairs()) {
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const dx = (b.x - a.x) * 0.2;
+      const dy = (b.y - a.y) * 0.2;
+      const colorA = toHex(damageTypeColor(a.damageType));
+      const colorB = toHex(damageTypeColor(b.damageType));
+      g.moveTo(this.sx(mx - dx), this.sy(my - dy))
+        .lineTo(this.sx(mx), this.sy(my))
+        .stroke({ width: Math.max(2, 0.05 * s), color: colorA, alpha: 0.9, cap: 'round' });
+      g.moveTo(this.sx(mx), this.sy(my))
+        .lineTo(this.sx(mx + dx), this.sy(my + dy))
+        .stroke({ width: Math.max(2, 0.05 * s), color: colorB, alpha: 0.9, cap: 'round' });
+      const t = pulse * 2 - 1;
+      g.circle(this.sx(mx + dx * t), this.sy(my + dy * t), Math.max(1.5, 0.028 * s)).fill({ color: 0xffffff, alpha: 0.95 });
+    }
+    for (const tower of this.game.towers) {
+      if (!tower.trinity) continue;
+      const r = (0.215 + 0.008 * pulse) * s;
+      const turn = this.clock * 1.2;
+      for (let i = 0; i < 3; i++) {
+        const from = turn + (i * 2 * Math.PI) / 3;
+        g.moveTo(this.sx(tower.x) + r * Math.cos(from), this.sy(tower.y) + r * Math.sin(from))
+          .arc(this.sx(tower.x), this.sy(tower.y), r, from, from + 1.2)
+          .stroke({ width: Math.max(1.2, 0.018 * s), color: 0xffffff, alpha: 0.8 });
+      }
+    }
+  }
+
+  /** Banner, damage flash, fireworks and the breathing of the base. */
+  private updateAmbience(dt: number): void {
+    const { layout, game } = this;
+    const banner = this.banner;
+    if (banner.life > 0) {
+      banner.life -= dt;
+      const k = 1 - banner.life / banner.total;
+      this.bannerText.visible = banner.life > 0;
+      this.bannerText.alpha = k < 0.12 ? k / 0.12 : k > 0.7 ? Math.max(0, (1 - k) / 0.3) : 1;
+      this.bannerText.scale.set(0.9 + 0.2 * k);
+    }
+
+    this.flash = Math.max(0, this.flash - dt * 1.8);
+    const danger = game.lives <= 3 && game.playing ? 0.25 + 0.2 * Math.sin(this.clock * 6) : 0;
+    const frame = Math.max(this.flash, danger);
+    const g = this.frameFlash.clear();
+    if (frame > 0.01) {
+      for (let i = 0; i < 6; i++) {
+        const inset = i * Math.max(4, layout.width * 0.008);
+        g.rect(inset, inset, layout.width - 2 * inset, layout.hudTop - 2 * inset).stroke({
+          width: Math.max(4, layout.width * 0.008),
+          color: 0xff1a1a,
+          alpha: frame * 0.5 * (1 - i / 6),
+        });
+      }
+    }
+
+    if (this.fireworks > 0) {
+      this.fireworks -= dt;
+      this.fireworkTimer -= dt;
+      if (this.fireworkTimer <= 0) {
+        this.fireworkTimer = 0.18 + Math.random() * 0.2;
+        const x = (0.1 + 0.8 * Math.random()) * game.grid.width * CELL;
+        const y = (0.15 + 0.7 * Math.random()) * game.grid.height * CELL;
+        const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+        this.effects.burst(x, y, color, 34, { speed: 2.2, life: 0.9, size: 0.1, drag: 3 });
+        this.effects.ring(x, y, color, 0.05, 0.8, 0.6);
+      }
+    }
+
+    const breath = 1 + 0.06 * Math.sin(this.clock * 2.4);
+    const k = (TOWER_SCALE * layout.scale) / TOWER_PPU;
+    this.goal.scale.set(k * breath);
+    this.spawner.scale.set(k * (game.spawner.waiting ? 1 : 1 + 0.1 * Math.sin(this.clock * 9)));
   }
 
   private shakeOffset(): number {
@@ -382,7 +600,33 @@ export class FieldView {
     root.addChild(glow, center);
     root.position.set(this.sx(tower.x), this.sy(tower.y));
     this.towersLayer.addChild(root);
-    return { root, glow, center, wave, wavePhase: 0, spin: 0, charge, ring, level: tower.level };
+    const pips = new Graphics();
+    this.barsLayer.addChild(pips);
+    const view: TowerView = {
+      root,
+      glow,
+      center,
+      wave,
+      wavePhase: 0,
+      spin: 0,
+      charge,
+      ring,
+      pips,
+      heading: tower.aim,
+      level: 0,
+    };
+    return view;
+  }
+
+  /** One small dot per level, under the tower. */
+  private drawPips(tower: Tower, view: TowerView): void {
+    const s = this.layout.scale;
+    const g = view.pips.clear();
+    const gap = 0.055 * s;
+    const y = this.sy(tower.y - 0.165);
+    const x0 = this.sx(tower.x) - ((tower.level - 1) * gap) / 2;
+    for (let i = 0; i < tower.level; i++) g.circle(x0 + i * gap, y, Math.max(1.2, 0.016 * s));
+    g.fill({ color: 0xffffff, alpha: 0.9 });
   }
 
   private destroyTowerView(view: TowerView): void {
@@ -390,9 +634,10 @@ export class FieldView {
     view.wave?.destroy();
     view.charge?.destroy();
     view.ring?.destroy();
+    view.pips.destroy();
   }
 
-  private updateTowers(simDt: number): void {
+  private updateTowers(simDt: number, realDt: number): void {
     const game = this.game;
     const s = this.layout.scale;
     const live = new Set(game.towers);
@@ -411,6 +656,7 @@ export class FieldView {
       }
       if (view.level !== tower.level) {
         view.level = tower.level;
+        this.drawPips(tower, view);
         view.glow.texture = tex(`tower-${tower.type}_${tower.level}-glow`);
         view.center.texture = tex(`tower-${tower.type}_${tower.level}`);
       }
@@ -419,7 +665,18 @@ export class FieldView {
       let k = (TOWER_SCALE * s) / TOWER_PPU;
       const since = game.time - tower.lastShot;
       if (tower.type !== 'square' && since >= 0 && since < 1 / 6) k *= 1 - 0.2 * Math.sin(Math.PI * since * 6);
+      // Towers pop in when built and bounce when upgraded.
+      k *= easeOutBack((game.time - tower.builtAt) / 0.3 + (game.playing ? 0 : 1));
+      const bounce = game.time - tower.upgradedAt;
+      if (bounce >= 0 && bounce < 0.35) k *= 1 + 0.25 * Math.sin((Math.PI * bounce) / 0.35);
       view.root.scale.set(k);
+      if (tower.type === 'triangle') {
+        // Turn smoothly towards the target; the sprite points up at rest.
+        let delta = ((tower.aim - view.heading + 540) % 360) - 180;
+        if (Math.abs(delta) < 0.5 || !game.playing) delta = tower.aim - view.heading;
+        view.heading += delta * Math.min(1, realDt * 14);
+        view.root.rotation = (-(view.heading - 90) * Math.PI) / 180;
+      }
       view.glow.alpha = idle;
 
       if (view.wave) {
@@ -475,7 +732,7 @@ export class FieldView {
       if (!view) {
         const root = new Container();
         const glow = sprite(`enemy-${enemy.type}-glow`, true);
-        const center = sprite(`enemy-${enemy.type}-center${enemy.boss ? '-boss' : ''}`);
+        const center = sprite(`enemy-${enemy.type}-center${enemy.boss || enemy.mega ? '-boss' : ''}`);
         root.addChild(glow, center);
         let shield: Sprite | null = null;
         if (enemy.type === 'circle') {
@@ -494,7 +751,7 @@ export class FieldView {
       const y = this.sy(enemy.y);
       const k = (enemy.scale * s) / PPU;
       view.root.position.set(x, y);
-      view.root.scale.set(k);
+      view.root.scale.set(k * easeOutBack((game.time - enemy.born) / 0.3));
       let angle = enemy.angle;
       if (enemy.spin >= 0) angle += 360 * Math.sin((enemy.spin * Math.PI) / 2);
       const rotation = (-angle * Math.PI) / 180;
@@ -511,7 +768,8 @@ export class FieldView {
       }
       view.bar.visible = enemy.healthBarShown;
       if (view.bar.visible) {
-        view.bar.position.set(this.sx(enemy.x - 0.15), this.sy(enemy.y + 0.15));
+        const lift = Math.max(0.15, enemy.scale * 0.5 + 0.02);
+        view.bar.position.set(this.sx(enemy.x - 0.35 * enemy.scale - 0.045), this.sy(enemy.y + lift));
         view.bar.scale.set(Math.max(0, enemy.hp / enemy.maxHp) * 0.7 * k, k);
       }
     }
@@ -528,7 +786,7 @@ export class FieldView {
     return neonPair(ENEMY_COLOR);
   }
 
-  private updateShots(): void {
+  private updateShots(simDt: number): void {
     const game = this.game;
     const s = this.layout.scale;
 
@@ -544,6 +802,13 @@ export class FieldView {
       view.position.set(this.sx(bullet.x), this.sy(bullet.y));
       view.scale.set((bullet.scale * s) / PPU);
       view.tint = toHex(bullet.color);
+      if (simDt > 0) {
+        this.effects.burst(bullet.x, bullet.y, bullet.color, 1, {
+          speed: 0.08,
+          life: 0.22,
+          size: 0.05 * bullet.scale,
+        });
+      }
     });
 
     while (this.laserPool.length < game.lasers.length) {
@@ -617,7 +882,9 @@ export class FieldView {
 
   private updateMenu(selected: Tower | null): void {
     const game = this.game;
-    if (selected !== this.menuFor || (selected && selected.level !== this.menuLevel)) {
+    const signature = selected ? `${selected.level}|${this.game.towerBonuses(selected).join(',')}` : '';
+    if (selected !== this.menuFor || signature !== this.menuSignature) {
+      this.menuSignature = signature;
       this.buildMenu(selected);
     }
     if (!selected) return;
@@ -636,7 +903,6 @@ export class FieldView {
   private buildMenu(tower: Tower | null): void {
     this.menu.removeChildren().forEach((child) => child.destroy({ children: true }));
     this.menuFor = tower;
-    this.menuLevel = tower ? tower.level : 0;
     this.upgradeHit = this.sellHit = null;
     this.upgradeIcon = this.upgradeLabel = this.dpsLabel = null;
     if (!tower) return;
@@ -679,10 +945,24 @@ export class FieldView {
     button(sellX, 0xff0000, true, 'Sell');
     this.sellHit = { x: sellX - size / 2, y: cy - size / 2, w: size, h: size + 0.22 * m };
 
-    backdrop(cx - 0.55 * m, cy - 0.63 * m, 1.1 * m, 0.3 * m);
+    backdrop(cx - 0.6 * m, cy - 0.63 * m, 1.2 * m, 0.3 * m);
     this.dpsLabel = new Text({ text: '', style: { ...font, fontSize: 0.18 * m } });
     this.dpsLabel.anchor.set(0.5);
     this.dpsLabel.position.set(cx, cy - 0.48 * m);
     this.menu.addChild(this.dpsLabel);
+
+    // What the tower gets from its neighbours and its tile.
+    const bonuses = this.game.towerBonuses(tower);
+    if (bonuses.length > 0) {
+      const lineHeight = 0.19 * m;
+      const top = cy + size / 2 + 0.3 * m;
+      backdrop(cx - 0.8 * m, top - 0.04 * m, 1.6 * m, bonuses.length * lineHeight + 0.08 * m);
+      bonuses.forEach((line, i) => {
+        const text = new Text({ text: line, style: { ...font, fontSize: 0.14 * m, fill: 0xbfe9ff } });
+        text.anchor.set(0.5, 0);
+        text.position.set(cx, top + i * lineHeight);
+        this.menu.addChild(text);
+      });
+    }
   }
 }

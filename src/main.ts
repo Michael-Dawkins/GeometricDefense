@@ -2,7 +2,7 @@ import { Application } from 'pixi.js';
 import { App } from './app';
 import { Progress } from './meta/progress';
 import { LocalSaveStore } from './meta/save';
-import { loadAssets } from './render/assets';
+import { buildShapeTextures, loadAssets } from './render/assets';
 import './ui/style.css';
 
 async function start(): Promise<void> {
@@ -18,6 +18,7 @@ async function start(): Promise<void> {
     powerPreference: 'high-performance',
   });
   host.appendChild(pixi.canvas);
+  buildShapeTextures(pixi.renderer);
 
   const app = new App(pixi, new Progress(new LocalSaveStore()));
   await app.sound.load();

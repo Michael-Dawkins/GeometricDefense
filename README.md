@@ -5,11 +5,20 @@ Unity 5 game for Android (2015), which still lives on the `master` branch.
 
 ![Gameplay](docs/v2-gameplay.png)
 
-Build towers to keep the enemies away from your base. Circles shoot guided bullets, squares
-burn everything around them, triangles fire lasers in three directions. Towers come in three
-damage types: antimatter slows enemies down, plasma boosts the towers next to it, and ion
-charge stores energy that you release by pressing the tower. Winning a map earns upgrade
-points (new towers and damage types) and booster tiles.
+Build towers to keep the enemies away from your base, and make them work together.
+
+- **Three shapes.** Circles shoot guided bullets, squares burn everything around them,
+  triangles turn to their target and fire three lasers that go through everything.
+- **Three damage types.** Antimatter slows, plasma hits harder, ion charge stores energy that
+  you release by holding the tower.
+- **Towers that touch share their powers.** Next to plasma: more damage. Next to antimatter:
+  hits slow too. Next to ion: damage also fills the ion tower. A tower touching both other
+  shapes gets the trinity bonus. Links are drawn between the towers.
+- **Five enemies and two giants.** Sprinting triangles, healing squares, shielded circles,
+  splitting diamonds, heavy hexagons that cannot be slowed, and a giant at waves 5 and 10.
+- **Ten waves** that come by themselves; calling the next one early pays a bonus.
+- **Eight maps** of growing difficulty, three stars to earn on each, upgrade points to unlock
+  towers, damage types and perks.
 
 ## Run it
 
@@ -21,7 +30,8 @@ npm run build      # type-check, then build the static site into dist/
 ```
 
 It runs on desktop (mouse) and on phones and tablets (touch), in landscape or portrait.
-Space toggles play / pause.
+Keys: 1 2 3 pick a tower, Q changes the damage type, N calls the next wave, F changes the
+speed, U upgrades the selected tower, Space pauses.
 
 ## How it is made
 
@@ -35,26 +45,30 @@ Space toggles play / pause.
 | `public/assets` | The original sprites, sounds and font. |
 | `deploy` | nginx configuration and the script that deploys to the home k3s cluster. |
 
-The simulation keeps the Unity conventions (a cell is 0.4 world units, Y points up) and
-every number — prices, damage, ranges, speeds, wave sizes — comes from the original scripts,
-prefabs and scene.
+The simulation keeps the Unity conventions (a cell is 0.4 world units, Y points up). The
+music is generated in the browser (`src/music.ts`), there is no audio file for it.
 
-## Differences with the original
+## Balance
 
-The port is meant to be faithful. What changed on purpose:
+`tests/balance.bot.test.ts` holds a crude automatic player with four profiles (beginner with
+circles only, mid, expert, rusher). It prints how each fares on every map:
 
-- Rendering: glows are additive and a bloom pass is applied to the playfield.
-- With a mouse, the tower is dropped under the cursor; with a finger it is still dropped one
-  cell above, so the finger does not hide it.
-- The pause screen fades away while a tower is being dragged.
-- The end-of-game panel has a "Play again" button.
-- Bugs that are not carried over: enemy life kept growing from one game to the next until the
-  app was restarted; after a defeat with enemies still on the map, the next victory was never
-  detected; a booster tile turned white for good when an enemy walked on it.
+```bash
+BALANCE=1 BALANCE_OUT=/tmp/balance.txt npx vitest run tests/balance.bot.test.ts && cat /tmp/balance.txt
+```
 
-Kept as they were, even if surprising: triangle towers have no cooldown (they fire every time
-an enemy enters one of their three trigger zones), and resuming from pause starts the next
-wave when one is due.
+The per-map difficulty in `src/data/maps/map_list.json` multiplies enemy life. It was set so
+that the beginner profile wins the first three maps, and the expert profile starts losing
+lives on the last three.
+
+## From the original to this version
+
+The first web version was a faithful port of the Unity game: same rules, prices, maps,
+sprites and sounds. It was then reworked: tower links and trinity, aiming triangles with a
+real rate of fire, diamonds, hexagons and giants, ten composed waves with a countdown and an
+early-call bonus, four new maps and per-map difficulty, stars and scores, two perks, tap to
+build, route preview, particles, generated music, a guide, and a rebalance measured with the
+automatic player. The sprites, sounds, font and overall look are the original ones.
 
 ## Licence
 

@@ -7,6 +7,7 @@ export interface MapData {
     spawners: { x: number; y: number }[];
     goals: { x: number; y: number }[];
     damageBoosters: { x: number; y: number }[];
+    rangeBoosters?: { x: number; y: number }[];
   };
 }
 
@@ -45,6 +46,10 @@ export class Grid {
     for (const booster of data.cells.damageBoosters) {
       const cell = this.at(booster.x, booster.y);
       if (cell) cell.tile = 'damageBooster';
+    }
+    for (const booster of data.cells.rangeBoosters ?? []) {
+      const cell = this.at(booster.x, booster.y);
+      if (cell) cell.tile = 'rangeBooster';
     }
     // The original only supports one spawner and one goal.
     this.start = this.mustAt(data.cells.spawners[0].x, data.cells.spawners[0].y);
