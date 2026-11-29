@@ -284,6 +284,14 @@ await check('a defeat offers another try', async () => {
   assert.equal(await page.evaluate(() => window.geometricDefense.battle.game.lives), 10);
 });
 
+await check('start over erases the progress in one click and replays the intro', async () => {
+  await page.evaluate(() => window.geometricDefense.go({ name: 'title' }));
+  await page.getByTestId('start-over').click();
+  await page.waitForSelector('[data-testid=cutscene]', { timeout: 10000 });
+  assert.equal(await page.evaluate(() => Object.keys(window.geometricDefense.profile.data.missions).length), 0);
+  await page.evaluate(() => window.geometricDefense.go({ name: 'title' }));
+});
+
 await check('settings show the transfer code and keep the volumes', async () => {
   await page.evaluate(() => window.geometricDefense.go({ name: 'title' }));
   await page.getByTestId('settings').click();

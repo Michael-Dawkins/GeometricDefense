@@ -33,6 +33,20 @@ export function Title(): JSX.Element {
             </Button>
           )}
           {profile.started && <Button onClick={() => go({ name: 'codex' })}>Codex</Button>}
+          {profile.started && (
+            // One click: erases the progress (settings are kept) and starts again from the intro.
+            <Button
+              class="ghost"
+              testId="start-over"
+              onClick={() => {
+                profile.reset();
+                openMission(profile.nextMission);
+              }}
+            >
+              Start over
+              <small>Erases all progress</small>
+            </Button>
+          )}
           <Button testId="settings" onClick={() => (settingsOpen.value = true)}>
             Settings
           </Button>
