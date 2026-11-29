@@ -71,6 +71,12 @@ Finals: `location` and `ui` 1920x1280, `codex` 640x640 (opaque), `icon` 256x256 
 content plus a 4 % margin and resized to 1600 px wide with alpha. A per-asset `"max_bytes"` in `assets.json`
 overrides the size limit of its kind (used for the two Meridian portraits).
 
+## Wave 3 (one top-down floor per mission)
+
+`battle-m01` … `battle-m12`, kind `battle`, high quality. Each references its act's `actN-battle` first (viewpoint,
+darkness, rendering) and its `loc-mXX` second (colours and materials only). Target: mean luminance about 11–20/255,
+no focal point. Contact sheet: `art-src/_sheet-battles.jpg`.
+
 ## Finals
 
 Portraits 768x1152 and boss 512x512 (WebP with alpha), everything else 1920x1280. WebP quality 82, method 6,

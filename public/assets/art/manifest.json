@@ -551,6 +551,102 @@
       "height": 1280,
       "kind": "ui",
       "alpha": false
+    },
+    {
+      "name": "battle-m01",
+      "file": "battle-m01.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m02",
+      "file": "battle-m02.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m03",
+      "file": "battle-m03.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m04",
+      "file": "battle-m04.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m05",
+      "file": "battle-m05.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m06",
+      "file": "battle-m06.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m07",
+      "file": "battle-m07.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m08",
+      "file": "battle-m08.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m09",
+      "file": "battle-m09.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m10",
+      "file": "battle-m10.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m11",
+      "file": "battle-m11.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "battle-m12",
+      "file": "battle-m12.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
     }
   ]
 }

@@ -119,6 +119,8 @@ for balance across the 12 missions. Browser end-to-end smoke test (title → mis
 | 2026-11-29 | key checks | ~0.00 | 7 |
 | 2026-11-29 | art wave 1 (33 images, agent) | 1.12 | |
 | 2026-11-29 | art wave 2 (36 images) | 2.32 | |
+| 2026-11-29 | art wave 3 (12 battle backdrops) | 0.87 | |
+| 2026-11-29 | in-game remarks (gpt-6.1-terra, tests) | < 0.01 | |
 | 2026-11-29 | 202 voice lines (eleven_v3), 14 effects, 2 music tracks | | ≈ 1.4 $ by the usage API |
 
 **ElevenLabs quota hit.** The account has a hard monthly credit ceiling (51 564) shared with Mimamo. The
@@ -140,3 +142,6 @@ Until then battles use the procedural engine; `npx vite-node tools/audio.ts musi
 - (old next list) `src/meta/profile.ts`, then the Preact UI (title, map, briefing, HUD, inspector, debrief, lab,
   codex, cutscenes), field upgrades (backdrops, ability effects, boss), audio manager, balance bot per
   mission, e2e test, Dockerfile on the Node server, k8s secret + PVC, deploy.
+
+- Delivered: deployed on k3s, 137 unit tests, 16 end-to-end checks. OpenAI total ≈ 4.3 $; ElevenLabs ≈ 1.4 $.
+- Open: the 8 missing music tracks (after the ElevenLabs reset), a human playtest of the balance and of the audio.
