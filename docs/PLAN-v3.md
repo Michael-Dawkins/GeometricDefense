@@ -50,38 +50,38 @@ ending Sever (2), ending Merge (2).
 
 ## 2. Mechanics
 
-- [ ] Mission config: per-mission waves, enemy kinds, giants, difficulty, modifiers, objectives.
-- [ ] Medals per mission: Victory, Flawless (no life lost), Challenge (mission specific).
-- [ ] Abilities with cooldowns: Overclock (fire rate ×2, 6 s), Stasis (freeze 3 s), Lance (strike a
+- [x] Mission config: per-mission waves, enemy kinds, giants, difficulty, modifiers, objectives.
+- [x] Medals per mission: Victory, Flawless (no life lost), Challenge (mission specific).
+- [x] Abilities with cooldowns: Overclock (fire rate ×2, 6 s), Stasis (freeze 3 s), Lance (strike a
       cell area), Aegis (base invulnerable 8 s).
-- [ ] Evolutions at level 5, two per shape: circle Sniper / Gatling, square Inferno / Quake,
+- [x] Evolutions at level 5, two per shape: circle Sniper / Gatling, square Inferno / Quake,
       triangle Prism / Railgun.
-- [ ] Targeting modes: first, last, strong, weak.
-- [ ] New enemies: wisp (flies straight, squares cannot hit it), warden (damage-reduction aura).
-- [ ] Final boss Meridian: phases at 66 % and 33 % (summons shards, speeds up), jams the nearest tower.
-- [ ] Maps with two spawners.
-- [ ] Combo: quick kills raise a bounty multiplier.
-- [ ] Lab perks applied to the simulation (damage, range, cooldowns, economy).
-- [ ] Survival mode after the campaign (if time allows).
+- [x] Targeting modes: first, last, strong, weak.
+- [x] New enemies: wisp (flies straight, squares cannot hit it), warden (damage-reduction aura).
+- [x] Final boss Meridian: phases at 66 % and 33 % (summons shards, speeds up), jams the nearest tower.
+- [x] Maps with two spawners.
+- [x] Combo: quick kills raise a bounty multiplier.
+- [x] Lab perks applied to the simulation (damage, range, cooldowns, economy).
+- [x] Survival mode after the campaign (if time allows).
 
 ## 3. Meta
 
-- [ ] Campaign progress: missions unlock in order; medals give shards (currency).
-- [ ] Lab (Kite): tech tree bought with shards — tower boosts, link boosts, ability boosts, economy,
+- [x] Campaign progress: missions unlock in order; medals give shards (currency).
+- [x] Lab (Kite): tech tree bought with shards — tower boosts, link boosts, ability boosts, economy,
       evolutions.
-- [ ] Story unlocks: towers, damage types and abilities arrive with the missions above.
-- [ ] Codex: towers, enemies and lore entries unlocked as met.
+- [x] Story unlocks: towers, damage types and abilities arrive with the missions above.
+- [x] Codex: towers, enemies and lore entries unlocked as met.
 
 ## 4. UI (all screens in HTML over the WebGL field, Preact)
 
 Flow: Title → Campaign map → Briefing (dialogue, objectives, loadout) → Battle → Debrief → map.
 Also: Lab, Codex, Settings, Cutscene player.
 
-- [ ] Battle HUD: top bar (wave progress, lives, money, combo, speed, pause), build dock (tower
+- [x] Battle HUD: top bar (wave progress, lives, money, combo, speed, pause), build dock (tower
       cards, three damage-type chips, booster tiles), ability buttons with cooldown dials, tower
       inspector (stats, targeting, upgrade / evolve / sell), comms toasts with portrait and voice.
-- [ ] Dialogue player: portrait, typewriter, voice, skip.
-- [ ] Cutscene player: stills with slow pan, glitch transitions, narration.
+- [x] Dialogue player: portrait, typewriter, voice, skip.
+- [x] Cutscene player: stills with slow pan, glitch transitions, narration.
 
 ## 5. Backdrops and art (gpt-image-2.5)
 
@@ -118,6 +118,7 @@ for balance across the 12 missions. Browser end-to-end smoke test (title → mis
 |------|------|----------|--------------------|
 | 2026-11-29 | key checks | ~0.00 | 7 |
 | 2026-11-29 | art wave 1 (33 images, agent) | 1.12 | |
+| 2026-11-29 | art wave 2 (36 images) | 2.32 | |
 | 2026-11-29 | 202 voice lines (eleven_v3), 14 effects, 2 music tracks | | ≈ 1.4 $ by the usage API |
 
 **ElevenLabs quota hit.** The account has a hard monthly credit ceiling (51 564) shared with Mimamo. The
@@ -134,6 +135,8 @@ Until then battles use the procedural engine; `npx vite-node tools/audio.ts musi
 - Backend done by an agent (`server/`, 86 tests): static files, `/api/taunt`, `/api/save/:id`.
 - Art wave 1 delivered (`public/assets/art/`), wave 2 commissioned (logo, 12 locations, codex, icons).
 - Voices and effects generated (`public/assets/voice`, `sfx`), music partly.
-- NEXT: `src/meta/profile.ts`, then the Preact UI (title, map, briefing, HUD, inspector, debrief, lab,
+- DONE since: profile, Preact interface, battle controller, field effects, audio manager, balance per
+  mission, Node server image with volume and key secret, server saves with transfer code, e2e test.
+- (old next list) `src/meta/profile.ts`, then the Preact UI (title, map, briefing, HUD, inspector, debrief, lab,
   codex, cutscenes), field upgrades (backdrops, ability effects, boss), audio manager, balance bot per
   mission, e2e test, Dockerfile on the Node server, k8s secret + PVC, deploy.

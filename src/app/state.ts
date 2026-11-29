@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals';
 import type { AudioManager } from '../audio/audio';
 import type { MissionOutcome, Profile } from '../meta/profile';
+import type { ServerSync } from '../meta/sync';
 import { type Mission, actOf, mission } from '../story/campaign';
 import type { Who } from '../story/cast';
 import type { Battle, BattleResult } from './battle';
@@ -26,6 +27,7 @@ export interface App {
   profile: Profile;
   audio: AudioManager;
   battle: Battle;
+  sync: ServerSync;
 }
 
 let services: App | null = null;

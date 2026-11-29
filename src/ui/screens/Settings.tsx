@@ -24,6 +24,8 @@ export function Settings(): JSX.Element | null {
   void profileVersion.value;
   const { profile, audio } = app();
   const [confirm, setConfirm] = useState(false);
+  const [code, setCode] = useState('');
+  const [syncNote, setSyncNote] = useState('');
   if (!settingsOpen.value) return null;
   const s = profile.settings;
   const close = () => {
@@ -48,6 +50,36 @@ export function Settings(): JSX.Element | null {
           <input type="checkbox" checked={s.reducedEffects} onChange={(e) => profile.updateSettings({ reducedEffects: (e.target as HTMLInputElement).checked })} />
           <span>Lighter visual effects (for slow devices)</span>
         </label>
+        <div class="sync">
+          <span class="eyebrow">Play on another device</span>
+          <p class="hint">Your code (keep it private):</p>
+          <code data-testid="sync-code">{app().sync.code}</code>
+          <div class="sync-row">
+            <input
+              type="text"
+              placeholder="Paste a code from another device"
+              value={code}
+              maxLength={32}
+              onInput={(event) => setCode((event.target as HTMLInputElement).value)}
+            />
+            <Button
+              class="small"
+              disabled={code.trim().length !== 32}
+              onClick={() => {
+                setSyncNote('Loading…');
+                void app()
+                  .sync.adopt(code)
+                  .then((ok) => {
+                    setSyncNote(ok ? 'Progress loaded.' : 'Unknown code.');
+                    if (ok) setCode('');
+                  });
+              }}
+            >
+              Load
+            </Button>
+          </div>
+          {syncNote && <p class="hint">{syncNote}</p>}
+        </div>
         <div class="modal-actions">
           {confirm ? (
             <>

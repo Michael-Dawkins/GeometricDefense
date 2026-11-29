@@ -207,15 +207,17 @@ export class FieldView {
     this.world.filters = filters;
   }
 
-  /** Illustration shown behind the grid ('act1-battle'…). */
-  setBackdrop(name: string): void {
+  /** Illustration shown behind the grid; `fallback` is used when the first one does not exist. */
+  setBackdrop(name: string, fallback?: string): void {
     if (name === this.backdropName) return;
     this.backdropName = name;
-    void loadArt(name).then((texture) => {
-      if (!texture || this.backdropName !== name) return;
-      this.backdrop.texture = texture;
-      this.placeBackdrop();
-    });
+    void loadArt(name)
+      .then((texture) => texture ?? (fallback ? loadArt(fallback) : null))
+      .then((texture) => {
+        if (!texture || this.backdropName !== name) return;
+        this.backdrop.texture = texture;
+        this.placeBackdrop();
+      });
   }
 
   private placeBackdrop(): void {

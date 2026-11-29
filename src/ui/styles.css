@@ -1717,6 +1717,38 @@ p {
   height: 18px;
 }
 
+.sync {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.sync code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: #cfd6e2;
+  user-select: all;
+  -webkit-user-select: all;
+  word-break: break-all;
+}
+
+.sync-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sync-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
 .modal-actions {
   display: flex;
   justify-content: space-between;

@@ -173,7 +173,7 @@ export class Battle {
     this.game.drainEvents();
     this.resetState();
     const act = actOf(mission);
-    this.field.setBackdrop(act.battle);
+    this.field.setBackdrop(`battle-${mission.id}`, act.battle);
     this.field.setEffects(!this.profile.settings.reducedEffects && this.perf.on);
     this.audio.music(mission.rules.finalBoss ? 'act4' : act.music);
     this.audio.setIntensity(0.15);

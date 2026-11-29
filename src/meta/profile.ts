@@ -319,4 +319,17 @@ export class Profile {
   export(): string {
     return JSON.stringify(this.data);
   }
+
+  /** Replaces the profile with an exported one. Returns false when it is not a valid save. */
+  import(json: string): boolean {
+    try {
+      const parsed = JSON.parse(json) as Partial<ProfileData>;
+      if (parsed.version !== 3 || typeof parsed.missions !== 'object' || parsed.missions === null) return false;
+      this.data = { ...fresh(), ...parsed, settings: { ...fresh().settings, ...parsed.settings } };
+      this.save();
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
