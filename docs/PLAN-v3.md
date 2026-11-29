@@ -123,10 +123,11 @@ for balance across the 12 missions. Browser end-to-end smoke test (title → mis
 | 2026-11-29 | in-game remarks (gpt-6.1-terra, tests) | < 0.01 | |
 | 2026-11-29 | 202 voice lines (eleven_v3), 14 effects, 2 music tracks | | ≈ 1.4 $ by the usage API |
 
-**ElevenLabs quota hit.** The account has a hard monthly credit ceiling (51 564) shared with Mimamo. The
-music run stopped on `quota_exceeded` with 596 credits left; 8 tracks are missing (act1–4, boss, victory,
-defeat, ending). Do NOT call ElevenLabs again before the reset (2026-12-06) — Mimamo needs what is left.
-Until then battles use the procedural engine; `npx vite-node tools/audio.ts music` fills the gaps later.
+| 2026-11-29 | 8 music tracks (act1–4, boss, victory, defeat, ending) | | ≈ 3 700 credits |
+
+**ElevenLabs quota.** The account has a hard monthly credit ceiling shared with Mimamo. The first music run
+stopped on `quota_exceeded` (ceiling 51 564). Michael raised the ceiling to 188 926 the same day and the 8
+missing tracks were generated. Always read `GET /v1/user/subscription` before a batch.
 
 ## Work log
 
@@ -144,6 +145,6 @@ Until then battles use the procedural engine; `npx vite-node tools/audio.ts musi
   mission, e2e test, Dockerfile on the Node server, k8s secret + PVC, deploy.
 
 - Delivered: deployed on k3s, 137 unit tests, 16 end-to-end checks. OpenAI total ≈ 4.3 $; ElevenLabs ≈ 1.4 $.
-- Open: the 8 missing music tracks (after the ElevenLabs reset), a human playtest of the balance and of the audio.
+- Open: a human playtest of the balance and of the audio.
 - 2026-11-29 (later): Michael raised the ElevenLabs ceiling; the 8 missing tracks were generated and wired
   (battle themes per act, boss, victory and defeat jingles, ending theme).
