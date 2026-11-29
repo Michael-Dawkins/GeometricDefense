@@ -16,6 +16,9 @@ export class Grid {
   readonly width: number;
   readonly height: number;
   readonly cells: Cell[] = [];
+  /** One cell per spawner. */
+  readonly starts: Cell[];
+  /** The first spawner. */
   readonly start: Cell;
   readonly goal: Cell;
 
@@ -51,8 +54,8 @@ export class Grid {
       const cell = this.at(booster.x, booster.y);
       if (cell) cell.tile = 'rangeBooster';
     }
-    // The original only supports one spawner and one goal.
-    this.start = this.mustAt(data.cells.spawners[0].x, data.cells.spawners[0].y);
+    this.starts = data.cells.spawners.map((s) => this.mustAt(s.x, s.y));
+    this.start = this.starts[0];
     this.goal = this.mustAt(data.cells.goals[0].x, data.cells.goals[0].y);
   }
 

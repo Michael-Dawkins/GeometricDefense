@@ -1,47 +1,64 @@
 import { damageTypeColor, neonPair } from './color';
 import { beamOverlapsBox, boxesOverlap, circleOverlapsBox } from './geom';
 import { Grid, type MapData } from './grid';
+import { type GameSetup, type MissionRules, type Perks, defaultSetup } from './rules';
 import {
   CELL,
+  type AbilityId,
   type BoosterKind,
   type Bullet,
   type Cell,
   type DamageType,
   type Enemy,
   type EnemyType,
+  type Evolution,
   type GameEvent,
   type Laser,
   type SoundKey,
+  type Targeting,
   type Tower,
   type TowerType,
 } from './types';
 import {
-  BASE_LIVES,
-  BASE_MONEY,
+  ABILITIES,
   BULLET,
+  COMBO,
   DAMAGE_BOOSTER_BONUS,
   DAMAGE_TYPE_BONUS,
   ENEMY,
-  ION,
   ENEMY_KINDS,
+  EVOLUTIONS,
+  EVOLUTION_STATS,
+  EVOLVE_COST,
+  EVOLVE_LEVEL,
+  FINAL_BOSS,
+  INFERNO,
+  ION,
   ION_BULLET,
   ION_LASER,
   ION_LINK_SHARE,
   ION_SQUARE_MULTIPLIER,
+  LANCE,
   LASER,
   LASER_BOX,
+  MARK,
   MAX_TOWER_LEVEL,
+  OVERCLOCK_RATE,
   PLASMA_BOOST,
   PLASMA_BOOST_PER_LEVEL,
+  QUAKE,
   RANGE_BOOSTER_BONUS,
   SHARD,
   SPAWN,
-  TRINITY_BONUS,
   TOWER_COST,
   TOWER_LEVELS,
   TOWER_SCALE,
   TOWER_UPGRADE_COST,
+  TRINITY_BONUS,
+  WARDEN,
 } from './values';
+
+export type { GameSetup } from './rules';
 
 /** Fixed simulation step, in seconds of game time. */
 export const STEP = 1 / 60;
@@ -49,24 +66,20 @@ export const STEP = 1 / 60;
 /** Half side of the trigger box that lights a tile up when an enemy walks in. */
 const TILE_TRIGGER_HALF = (1.2 * 0.1954) / 2;
 
-/** A triangle fires one laser from each corner: at its target, and 120° either side. */
-const LASER_ANGLES = [0, 120, -120];
 const LASER_MOUNT = 0.2 * TOWER_SCALE;
+/** Beam directions relative to where the triangle points. */
+const BEAMS: Record<'normal' | 'prism' | 'railgun', number[]> = {
+  normal: [0, 120, -120],
+  prism: [0, 60, 120, 180, -120, -60],
+  railgun: [0],
+};
 
 interface SpawnSpec {
   type: EnemyType;
   elite: boolean;
   mega: boolean;
+  final: boolean;
 }
-
-/** What the player brings into a game: booster tiles and bought perks. */
-export interface GameSetup {
-  boosters: Record<BoosterKind, number>;
-  lives: number;
-  money: number;
-}
-
-const DEFAULT_SETUP: GameSetup = { boosters: { damage: 0, range: 0 }, lives: BASE_LIVES, money: BASE_MONEY };
 
 export interface SpawnerState {
   /** No wave is spawning: the next one can be called. */
@@ -80,6 +93,38 @@ export interface SpawnerState {
   queue: SpawnSpec[];
   /** Seconds before the next wave starts by itself, or null when it waits for the player. */
   countdown: number | null;
+  /** Last wave whose enemies have all been dealt with. */
+  cleared: number;
+  spawned: number;
+}
+
+/** What happened during the game, for objectives, the debrief and the taunts. */
+export interface GameStats {
+  built: Record<TowerType, number>;
+  types: Record<DamageType, number>;
+  sold: number;
+  upgrades: number;
+  evolutions: number;
+  abilities: number;
+  leaks: number;
+  kills: number;
+  bestCombo: number;
+  peakTowers: number;
+}
+
+function newStats(): GameStats {
+  return {
+    built: { circle: 0, square: 0, triangle: 0 },
+    types: { antimatter: 0, plasma: 0, ion: 0 },
+    sold: 0,
+    upgrades: 0,
+    evolutions: 0,
+    abilities: 0,
+    leaks: 0,
+    kills: 0,
+    bestCombo: 0,
+    peakTowers: 0,
+  };
 }
 
 export class Game {
@@ -87,12 +132,10 @@ export class Game {
   time = 0;
   playing = false;
   timeScale: 1 | 2 | 3 = 1;
-  money = BASE_MONEY;
-  lives = BASE_LIVES;
-  maxLives = BASE_LIVES;
+  money = 0;
+  lives = 0;
+  maxLives = 0;
   score = 0;
-  /** Multiplies enemy life; each map has its own. */
-  difficulty = 1;
   playerDied = false;
   finished = false;
   damageType: DamageType = 'antimatter';
@@ -101,39 +144,56 @@ export class Game {
   towers: Tower[] = [];
   bullets: Bullet[] = [];
   lasers: Laser[] = [];
-  globalPath: Cell[] = [];
+  /** One route per spawner. */
+  paths: Cell[][] = [];
   boosters: Record<BoosterKind, number> = { damage: 0, range: 0 };
   events: GameEvent[] = [];
+  rules!: MissionRules;
+  perks!: Perks;
+  stats: GameStats = newStats();
+  combo = { count: 0, until: 0 };
+  overclockUntil = -1;
+  aegisUntil = -1;
+  /** Lance strikes on their way down. */
+  strikes: { x: number; y: number; at: number }[] = [];
 
+  private abilityReadyAt: Record<AbilityId, number> = { overclock: 0, stasis: 0, lance: 0, aegis: 0 };
   private nextId = 1;
   private mapData!: MapData;
-  private setup: () => GameSetup = () => DEFAULT_SETUP;
+  private setup: () => GameSetup = defaultSetup;
 
   constructor(private readonly random: () => number = Math.random) {}
 
   // ---------------------------------------------------------------- set-up
 
-  /** `setup` tells what the player owns; it is asked again at every restart. */
-  loadMap(data: MapData, provider?: () => GameSetup, difficulty?: number): void {
+  /** `provider` tells what the player owns and what the mission asks; it is asked again at every restart. */
+  loadMap(data: MapData, provider?: () => GameSetup): void {
     this.mapData = data;
     if (provider) this.setup = provider;
-    if (difficulty !== undefined) this.difficulty = difficulty;
+    const setup = this.setup();
+    this.rules = setup.rules;
+    this.perks = setup.perks;
     this.grid = new Grid(data);
     this.enemies = [];
     this.towers = [];
     this.bullets = [];
     this.lasers = [];
-    const path = this.grid.findPath(this.grid.start, this.grid.goal);
-    if (!path) throw new Error('The map has no path from the spawner to the goal');
-    this.globalPath = path;
-    const setup = this.setup();
+    this.strikes = [];
+    const paths = this.computePaths();
+    if (!paths) throw new Error('The map has no path from a spawner to the goal');
+    this.paths = paths;
     this.lives = this.maxLives = setup.lives;
     this.playerDied = false;
     this.finished = false;
+    this.playing = false;
     this.money = setup.money;
     this.score = 0;
     this.spawner = this.newSpawner();
     this.boosters = { ...setup.boosters };
+    this.stats = newStats();
+    this.combo = { count: 0, until: 0 };
+    this.overclockUntil = this.aegisUntil = -1;
+    this.abilityReadyAt = { overclock: 0, stasis: 0, lance: 0, aegis: 0 };
     this.emit({ type: 'mapLoaded' });
   }
 
@@ -141,16 +201,33 @@ export class Game {
     this.loadMap(this.mapData);
   }
 
+  /** The route of the first spawner. */
+  get globalPath(): Cell[] {
+    return this.paths[0];
+  }
+
+  private computePaths(): Cell[][] | null {
+    const paths: Cell[][] = [];
+    for (const start of this.grid.starts) {
+      const path = this.grid.findPath(start, this.grid.goal);
+      if (!path) return null;
+      paths.push(path);
+    }
+    return paths;
+  }
+
   private newSpawner(): SpawnerState {
     return {
       waiting: true,
       wave: 0,
       progress: 0,
-      total: SPAWN.firstWaveSize,
+      total: 0,
       nextSpawn: 0,
       baseLife: SPAWN.baseLife,
       queue: [],
       countdown: null,
+      cleared: 0,
+      spawned: 0,
     };
   }
 
@@ -171,10 +248,12 @@ export class Game {
   // ------------------------------------------------------ time and waves
 
   get canStartWave(): boolean {
-    return this.spawner.waiting && !this.playerDied && this.spawner.wave < SPAWN.waves;
+    const s = this.spawner;
+    return s.waiting && !this.finished && (this.rules.endless || s.wave < this.rules.waves);
   }
 
   togglePlayPause(): void {
+    if (this.finished) return;
     this.playing = !this.playing;
     // The big play button also launches the first wave.
     if (this.playing && this.spawner.wave === 0) this.startNextWave();
@@ -184,7 +263,12 @@ export class Game {
   get earlyBonus(): number {
     const s = this.spawner;
     if (!this.canStartWave || s.countdown === null) return 0;
-    return Math.floor(s.countdown) * (1 + s.wave);
+    return Math.floor(Math.floor(s.countdown) * (1 + s.wave) * this.perks.earlyBonus);
+  }
+
+  isMegaWave(wave: number): boolean {
+    if (this.rules.endless) return wave % 5 === 0;
+    return this.rules.megaWaves.includes(wave) || (this.rules.finalBoss && wave === this.rules.waves);
   }
 
   startNextWave(): void {
@@ -204,15 +288,17 @@ export class Game {
     s.waiting = false;
     s.countdown = null;
     if (!this.playing) this.playing = true;
-    this.emit({ type: 'waveStarted', wave: s.wave, bonus, boss: SPAWN.megaWaves.includes(s.wave) });
+    this.emit({ type: 'waveStarted', wave: s.wave, bonus, boss: this.isMegaWave(s.wave) });
   }
 
   /** The enemies of a wave, in order of appearance. */
   private planWave(wave: number): SpawnSpec[] {
-    const kinds = (Object.keys(ENEMY_KINDS) as EnemyType[]).filter((k) => ENEMY_KINDS[k].from <= wave);
+    const rules = this.rules;
+    const kinds = (Object.keys(rules.kinds) as EnemyType[]).filter((k) => (rules.kinds[k] ?? Infinity) <= wave);
+    if (kinds.length === 0) kinds.push('triangle');
     const totalWeight = kinds.reduce((sum, k) => sum + ENEMY_KINDS[k].weight, 0);
     const specs: SpawnSpec[] = [];
-    const count = SPAWN.firstWaveSize + SPAWN.addedPerWave * wave;
+    const count = rules.waveSize.first + rules.waveSize.added * wave;
     for (let i = 0; i < count; i++) {
       let roll = this.random() * totalWeight;
       let type = kinds[0];
@@ -223,9 +309,14 @@ export class Game {
           break;
         }
       }
-      specs.push({ type, elite: wave > 1 && this.random() < SPAWN.bossChance, mega: false });
+      const elite = wave >= SPAWN.eliteFromWave && type !== 'wisp' && this.random() < SPAWN.bossChance;
+      specs.push({ type, elite, mega: false, final: false });
     }
-    if (SPAWN.megaWaves.includes(wave)) specs.push({ type: 'hexagon', elite: false, mega: true });
+    if (rules.finalBoss && wave === rules.waves && !rules.endless) {
+      specs.push({ type: 'hexagon', elite: false, mega: false, final: true });
+    } else if (this.isMegaWave(wave)) {
+      specs.push({ type: 'hexagon', elite: false, mega: true, final: false });
+    }
     return specs;
   }
 
@@ -234,9 +325,9 @@ export class Game {
   }
 
   /** Advances the simulation by `seconds` of real time. Returns game time elapsed. */
-  advance(seconds: number, carry: { value: number }): number {
+  advance(seconds: number, carry: { value: number }, slowMotion = 1): number {
     if (!this.playing) return 0;
-    carry.value += Math.min(seconds, 0.1) * this.timeScale;
+    carry.value += Math.min(seconds, 0.1) * this.timeScale * slowMotion;
     let elapsed = 0;
     while (carry.value >= STEP) {
       carry.value -= STEP;
@@ -251,6 +342,8 @@ export class Game {
     this.time += dt;
     this.updateSpawner(dt);
     this.updateEnemies(dt);
+    if (this.finished) return;
+    this.updateStrikes();
     this.updateTowers(dt);
     this.updateBullets(dt);
     this.updateLasers(dt);
@@ -258,6 +351,11 @@ export class Game {
   }
 
   // -------------------------------------------------------------- spawner
+
+  /** Life of a plain enemy of the wave being spawned. */
+  private waveLife(): number {
+    return this.spawner.baseLife * SPAWN.hpMultiplier * this.rules.difficulty;
+  }
 
   private updateSpawner(dt: number): void {
     const s = this.spawner;
@@ -280,17 +378,22 @@ export class Game {
       if (s.queue.length === 0) s.baseLife *= SPAWN.hpMultiplier;
     } else {
       s.waiting = true;
-      s.countdown = s.wave < SPAWN.waves ? SPAWN.countdown : null;
+      s.countdown = this.rules.endless || s.wave < this.rules.waves ? SPAWN.countdown : null;
     }
   }
 
-  private spawnEnemy(spec: SpawnSpec): void {
+  private spawnEnemy(spec: SpawnSpec): Enemy {
     const kind = ENEMY_KINDS[spec.type];
-    let maxHp = this.spawner.baseLife * SPAWN.hpMultiplier * kind.hp * this.difficulty;
+    const life = this.waveLife();
+    let maxHp = life * kind.hp;
     let speed = ENEMY.speed * kind.speed;
     let scale = ENEMY.scale * kind.scale;
-    if (spec.mega) {
-      maxHp = this.spawner.baseLife * SPAWN.hpMultiplier * SPAWN.megaHpMultiplier * this.difficulty;
+    if (spec.final) {
+      maxHp = life * FINAL_BOSS.hpMultiplier;
+      speed = FINAL_BOSS.speed;
+      scale = FINAL_BOSS.scale;
+    } else if (spec.mega) {
+      maxHp = life * SPAWN.megaHpMultiplier;
       speed = ENEMY.speed / SPAWN.megaSpeedDivider;
       scale = ENEMY.scale * SPAWN.megaScaleMultiplier;
     } else if (spec.elite) {
@@ -298,12 +401,19 @@ export class Game {
       speed /= SPAWN.bossSpeedDivider;
       scale *= SPAWN.bossScaleMultiplier;
     }
-    this.addEnemy(spec.type, maxHp, speed, scale, {
+    const big = spec.mega || spec.final;
+    const lane = big ? 0 : this.spawner.spawned++ % this.grid.starts.length;
+    const start = this.grid.starts[lane];
+    const enemy = this.addEnemy(spec.type, maxHp, speed * this.rules.enemySpeed, scale, {
       boss: spec.elite,
       mega: spec.mega,
-      x: this.grid.centerX(this.grid.start),
-      y: this.grid.centerY(this.grid.start),
+      final: spec.final,
+      lane,
+      x: this.grid.centerX(start),
+      y: this.grid.centerY(start),
     });
+    this.emit({ type: 'enemySpawned', enemy });
+    return enemy;
   }
 
   private addEnemy(
@@ -311,29 +421,38 @@ export class Game {
     maxHp: number,
     speed: number,
     scale: number,
-    extra: { x: number; y: number; boss?: boolean; mega?: boolean; shard?: boolean },
+    extra: { x: number; y: number; lane: number; boss?: boolean; mega?: boolean; final?: boolean; shard?: boolean },
   ): Enemy {
     const shieldMax = type === 'circle' ? ENEMY.shieldRatio * maxHp : 0;
     const mega = extra.mega ?? false;
+    const final = extra.final ?? false;
     const enemy: Enemy = {
       id: this.nextId++,
       type,
       boss: extra.boss ?? false,
       mega,
+      final,
       shard: extra.shard ?? false,
-      slowImmune: type === 'hexagon',
-      livesCost: mega ? SPAWN.megaLives : 1,
+      slowImmune: type === 'hexagon' || final,
+      flying: type === 'wisp',
+      livesCost: final ? 999 : mega ? SPAWN.megaLives : 1,
       born: this.time,
+      lane: extra.lane,
       x: extra.x,
       y: extra.y,
       scale,
       hp: maxHp,
       maxHp,
       speed,
+      travelled: 0,
       path: null,
       pathIndex: 0,
       angle: 0,
       slowUntil: -1,
+      frozenUntil: -1,
+      markedUntil: -1,
+      invulnerableUntil: -1,
+      guarded: false,
       speedUp: false,
       alive: true,
       healthBarShown: false,
@@ -344,15 +463,21 @@ export class Game {
       shieldDestroyed: false,
       nextHeal: this.time + this.healDelay(),
       spin: -1,
+      phase: 0,
+      nextJam: this.time + FINAL_BOSS.jamEvery,
     };
     this.enemies.push(enemy);
     return enemy;
   }
 
-  /** Puts one enemy of the current wave's strength on the spawner (tests and tools). */
-  spawnNow(type: EnemyType, options: { elite?: boolean; mega?: boolean } = {}): Enemy {
-    this.spawnEnemy({ type, elite: options.elite ?? false, mega: options.mega ?? false });
-    return this.enemies[this.enemies.length - 1];
+  /** Puts one enemy of the current wave's strength on a spawner (tests and tools). */
+  spawnNow(type: EnemyType, options: { elite?: boolean; mega?: boolean; final?: boolean } = {}): Enemy {
+    return this.spawnEnemy({
+      type,
+      elite: options.elite ?? false,
+      mega: options.mega ?? false,
+      final: options.final ?? false,
+    });
   }
 
   private healDelay(): number {
@@ -366,60 +491,98 @@ export class Game {
   }
 
   private updateEnemies(dt: number): void {
-    // Iterate over a copy: a game over reloads the map and empties the list.
+    // Wardens shield the enemies around them (not themselves).
+    const wardens = this.enemies.filter((e) => e.alive && e.type === 'pentagon');
+    for (const enemy of this.enemies) {
+      enemy.guarded = wardens.some(
+        (w) => w !== enemy && Math.hypot(w.x - enemy.x, w.y - enemy.y) < WARDEN.radius * (w.boss ? 1.3 : 1),
+      );
+    }
     for (const enemy of [...this.enemies]) {
       if (!enemy.alive) continue;
-      this.moveEnemy(enemy, dt);
-      if (this.enemies.length === 0) return;
+      const frozen = this.time < enemy.frozenUntil;
+      if (!frozen) this.moveEnemy(enemy, dt);
+      if (this.finished) return;
       if (!enemy.alive) continue;
-      this.touchTiles(enemy);
+      if (!enemy.flying) this.touchTiles(enemy);
+      if (frozen) continue;
       if (enemy.type === 'circle') this.rechargeShield(enemy, dt);
       if (enemy.type === 'square') this.updateHealer(enemy, dt);
+      if (enemy.final) this.updateFinalBoss(enemy);
     }
+  }
+
+  private enemySpeed(enemy: Enemy): number {
+    let speed = enemy.speed;
+    if (this.time < enemy.slowUntil) speed *= this.perks.slow;
+    if (enemy.speedUp) speed *= ENEMY.speedUpRatio;
+    return speed;
   }
 
   private moveEnemy(enemy: Enemy, dt: number): void {
     const grid = this.grid;
-    const path = enemy.path ?? this.globalPath;
-    if (enemy.pathIndex >= path.length) enemy.pathIndex = path.length - 1;
-    let target = path[enemy.pathIndex];
-    if (grid.centerX(target) === enemy.x && grid.centerY(target) === enemy.y) {
-      enemy.pathIndex++;
-      if (enemy.pathIndex === path.length) {
+    const amount = dt * this.enemySpeed(enemy);
+    let tx: number;
+    let ty: number;
+    if (enemy.flying) {
+      tx = grid.centerX(grid.goal);
+      ty = grid.centerY(grid.goal);
+      if (tx === enemy.x && ty === enemy.y) {
         this.reachGoal(enemy);
         return;
       }
-      target = path[enemy.pathIndex];
+      enemy.angle = (Math.atan2(ty - enemy.y, tx - enemy.x) * 180) / Math.PI;
+    } else {
+      const path = enemy.path ?? this.paths[enemy.lane];
+      if (enemy.pathIndex >= path.length) enemy.pathIndex = path.length - 1;
+      let target = path[enemy.pathIndex];
+      if (grid.centerX(target) === enemy.x && grid.centerY(target) === enemy.y) {
+        enemy.pathIndex++;
+        if (enemy.pathIndex === path.length) {
+          this.reachGoal(enemy);
+          return;
+        }
+        target = path[enemy.pathIndex];
+      }
+      if (enemy.pathIndex > 0) {
+        const from = path[enemy.pathIndex - 1];
+        enemy.angle = (Math.atan2(target.y - from.y, target.x - from.x) * 180) / Math.PI;
+      }
+      tx = grid.centerX(target);
+      ty = grid.centerY(target);
     }
-    if (enemy.pathIndex > 0) {
-      const from = path[enemy.pathIndex - 1];
-      enemy.angle = (Math.atan2(target.y - from.y, target.x - from.x) * 180) / Math.PI;
-    }
-    let amount = dt * enemy.speed;
-    if (this.time < enemy.slowUntil) amount *= ENEMY.slowRatio;
-    if (enemy.speedUp) amount *= ENEMY.speedUpRatio;
-    const dx = grid.centerX(target) - enemy.x;
-    const dy = grid.centerY(target) - enemy.y;
+    const dx = tx - enemy.x;
+    const dy = ty - enemy.y;
     const distance = Math.hypot(dx, dy);
     if (distance <= amount || distance === 0) {
-      enemy.x = grid.centerX(target);
-      enemy.y = grid.centerY(target);
+      enemy.x = tx;
+      enemy.y = ty;
+      enemy.travelled += distance;
     } else {
       enemy.x += (dx / distance) * amount;
       enemy.y += (dy / distance) * amount;
+      enemy.travelled += amount;
     }
   }
 
   private reachGoal(enemy: Enemy): void {
     enemy.alive = false;
+    if (this.time < this.aegisUntil && !enemy.final) {
+      this.emit({ type: 'aegisBlock', x: enemy.x, y: enemy.y });
+      this.sound('Pop');
+      return;
+    }
     this.sound('EnemyToBase');
-    this.emit({ type: 'shake', duration: enemy.mega ? 0.8 : 0.4 });
-    this.lives = Math.max(0, this.lives - enemy.livesCost);
+    this.emit({ type: 'shake', duration: enemy.mega || enemy.final ? 0.8 : 0.4 });
+    const lost = Math.min(this.lives, enemy.livesCost);
+    this.lives -= lost;
+    this.stats.leaks++;
     this.emit({ type: 'lifeLost', x: enemy.x, y: enemy.y, lives: this.lives });
     if (this.lives <= 0) {
       this.playerDied = true;
+      this.finished = true;
+      this.playing = false;
       this.emit({ type: 'gameOver' });
-      this.reloadMap();
     }
   }
 
@@ -462,7 +625,7 @@ export class Game {
     if (this.time > enemy.nextHeal) {
       this.sound('SquareHealing');
       for (const other of this.enemies) {
-        if (other.alive && Math.hypot(other.x - enemy.x, other.y - enemy.y) < CELL * 1.5) {
+        if (other.alive && !other.final && Math.hypot(other.x - enemy.x, other.y - enemy.y) < CELL * 1.5) {
           this.heal(other, (other.maxHp * ENEMY.healPercent) / 100);
         }
       }
@@ -473,6 +636,28 @@ export class Game {
     if (enemy.spin >= 0) {
       enemy.spin += dt / ENEMY.healSpinTime;
       if (enemy.spin >= 1) enemy.spin = -1;
+    }
+  }
+
+  /** Meridian silences the closest tower every few seconds. */
+  private updateFinalBoss(boss: Enemy): void {
+    if (this.time < boss.nextJam) return;
+    boss.nextJam = this.time + FINAL_BOSS.jamEvery;
+    let closest: Tower | null = null;
+    let best = FINAL_BOSS.jamRange;
+    for (const tower of this.towers) {
+      if (this.time < tower.jammedUntil) continue;
+      const distance = Math.hypot(tower.x - boss.x, tower.y - boss.y);
+      if (distance < best) {
+        best = distance;
+        closest = tower;
+      }
+    }
+    if (closest) {
+      closest.jammedUntil = this.time + FINAL_BOSS.jamTime;
+      closest.targets = [];
+      closest.attacking = false;
+      this.emit({ type: 'jammed', tower: closest });
     }
   }
 
@@ -487,8 +672,10 @@ export class Game {
   }
 
   damageEnemy(enemy: Enemy, damage: number, type: DamageType, slows = false): void {
-    if (!enemy.alive) return;
+    if (!enemy.alive || this.time < enemy.invulnerableUntil) return;
     if ((type === 'antimatter' || slows) && !enemy.slowImmune) enemy.slowUntil = this.time + ENEMY.slowTime;
+    if (enemy.guarded) damage *= 1 - WARDEN.reduction;
+    if (this.time < enemy.markedUntil) damage *= 1 + MARK.bonus;
     if (enemy.type === 'circle' && !enemy.shieldDestroyed) {
       const remaining = damage > enemy.shield ? damage - enemy.shield : 0;
       enemy.shield -= damage;
@@ -498,17 +685,56 @@ export class Game {
     enemy.hp -= damage;
     enemy.healthBarShown = true;
     this.onHealthChanged(enemy);
-    if (enemy.hp <= 0) this.kill(enemy);
+    if (enemy.hp <= 0) {
+      this.kill(enemy);
+    } else if (enemy.final && enemy.phase < FINAL_BOSS.phases.length && enemy.hp / enemy.maxHp <= FINAL_BOSS.phases[enemy.phase]) {
+      this.bossPhase(enemy);
+    }
+  }
+
+  /** At two thirds and one third of her life, Meridian sheds shards and quickens. */
+  private bossPhase(boss: Enemy): void {
+    boss.phase++;
+    boss.invulnerableUntil = this.time + FINAL_BOSS.phaseInvulnerable;
+    boss.speed *= FINAL_BOSS.phaseSpeedUp;
+    for (let i = 0; i < FINAL_BOSS.phaseShards; i++) {
+      const shard = this.addEnemy('diamond', this.waveLife() * 0.8, ENEMY.speed * (1.2 + 0.08 * i), ENEMY.scale * 0.75, {
+        x: boss.x,
+        y: boss.y,
+        lane: boss.lane,
+        shard: true,
+      });
+      shard.path = boss.path;
+      shard.pathIndex = boss.pathIndex;
+      shard.angle = boss.angle;
+      shard.travelled = boss.travelled;
+    }
+    this.emit({ type: 'shake', duration: 0.6 });
+    this.emit({ type: 'bossPhase', x: boss.x, y: boss.y, phase: boss.phase });
+  }
+
+  /** Bounty multiplier from the current streak of quick kills. */
+  get comboMultiplier(): number {
+    return 1 + Math.min(this.combo.count, COMBO.max) * COMBO.perKill;
   }
 
   private kill(enemy: Enemy): void {
     enemy.alive = false;
-    // Harder maps do not pay more: the bounty ignores the map's difficulty.
-    const bounty = Math.floor(Math.floor(enemy.maxHp / this.difficulty) / 10);
+    this.stats.kills++;
+    if (this.time > this.combo.until) this.combo.count = 0;
+    this.combo.count++;
+    this.combo.until = this.time + this.perks.comboWindow;
+    this.stats.bestCombo = Math.max(this.stats.bestCombo, this.combo.count);
+    if (COMBO.milestones.includes(this.combo.count)) this.emit({ type: 'combo', count: this.combo.count });
+
+    // Harder missions do not pay more: the bounty ignores the difficulty.
+    const base = Math.floor(Math.floor(enemy.maxHp / this.rules.difficulty) / 10);
+    const bounty = Math.floor(base * this.rules.bounty * this.perks.bounty * this.comboMultiplier);
     this.money += bounty;
     this.score += bounty;
-    this.sound(enemy.mega || enemy.boss ? 'BigPop' : 'Pop');
-    if (enemy.mega) this.emit({ type: 'shake', duration: 0.5 });
+    const big = enemy.mega || enemy.final;
+    this.sound(big || enemy.boss ? 'BigPop' : 'Pop');
+    if (big) this.emit({ type: 'shake', duration: enemy.final ? 1.2 : 0.5 });
     this.emit({
       type: 'enemyDied',
       x: enemy.x,
@@ -517,6 +743,7 @@ export class Game {
       scale: enemy.scale,
       bounty,
       mega: enemy.mega,
+      final: enemy.final,
     });
     if (enemy.type === 'diamond' && !enemy.shard) {
       for (let i = 0; i < SHARD.count; i++) {
@@ -525,11 +752,21 @@ export class Game {
           enemy.maxHp * SHARD.hp,
           enemy.speed * (SHARD.speed - 0.2 * i),
           enemy.scale * SHARD.scale,
-          { x: enemy.x, y: enemy.y, shard: true },
+          { x: enemy.x, y: enemy.y, lane: enemy.lane, shard: true },
         );
         shard.path = enemy.path;
         shard.pathIndex = enemy.pathIndex;
         shard.angle = enemy.angle;
+        shard.travelled = enemy.travelled;
+      }
+    }
+    if (enemy.final) {
+      // Without her, the Red Shift falls apart.
+      for (const other of this.enemies) {
+        if (other.alive && other !== enemy) {
+          other.alive = false;
+          this.emit({ type: 'enemyDied', x: other.x, y: other.y, kind: other.type, scale: other.scale, bounty: 0, mega: false, final: false });
+        }
       }
     }
   }
@@ -540,19 +777,20 @@ export class Game {
     this.emit({ type: 'hit', x: enemy.x, y: enemy.y, color: damageTypeColor(type) });
   }
 
-  /** Called whenever the global path changes. */
+  /** Called whenever the routes change. */
   private repathEnemies(): void {
     for (const enemy of this.enemies) {
-      if (!enemy.alive) continue;
+      if (!enemy.alive || enemy.flying) continue;
       const cell = this.grid.atPos(enemy.x, enemy.y);
       if (!cell) continue;
-      const index = this.globalPath.indexOf(cell);
+      const lanePath = this.paths[enemy.lane];
+      const index = lanePath.indexOf(cell);
       if (index >= 0) {
         enemy.path = null;
-        enemy.pathIndex = this.globalPath.length > 1 ? index + 1 : index;
+        enemy.pathIndex = lanePath.length > 1 ? index + 1 : index;
       } else {
         const own = this.grid.findPath(cell, this.grid.goal);
-        // A walled-in enemy keeps heading for the global path, as it did.
+        // A walled-in enemy keeps heading for the lane's path, as it did.
         enemy.path = own;
         if (own) enemy.pathIndex = own.length === 1 ? 0 : 1;
       }
@@ -565,25 +803,30 @@ export class Game {
     return this.money >= TOWER_COST[type];
   }
 
+  /** The routes enemies would take if a tower stood on the cell, or null if it would wall them in. */
+  previewPaths(cell: Cell | null): Cell[][] | null {
+    if (!cell || cell.obstacle || this.grid.starts.includes(cell)) return null;
+    cell.obstacle = true;
+    const paths = this.computePaths();
+    cell.obstacle = false;
+    return paths;
+  }
+
+  previewPath(cell: Cell | null): Cell[] | null {
+    return this.previewPaths(cell)?.[0] ?? null;
+  }
+
   /** Whether a tower could be dropped on the cell (ignoring money). */
   canPlaceTower(cell: Cell | null): boolean {
-    if (!cell || cell.obstacle || cell === this.grid.start) return false;
-    cell.obstacle = true;
-    const path = this.grid.findPath(this.grid.start, this.grid.goal);
-    cell.obstacle = false;
-    return path !== null;
+    return this.previewPaths(cell) !== null;
   }
 
   placeTower(type: TowerType, cell: Cell | null): Tower | null {
-    if (!this.canAfford(type)) return null;
-    if (!cell || cell.obstacle || cell === this.grid.start) return null;
+    if (!this.canAfford(type) || this.finished) return null;
+    const paths = this.previewPaths(cell);
+    if (!cell || !paths) return null;
     cell.obstacle = true;
-    const path = this.grid.findPath(this.grid.start, this.grid.goal);
-    if (!path) {
-      cell.obstacle = false;
-      return null;
-    }
-    this.globalPath = path;
+    this.paths = paths;
     const cost = TOWER_COST[type];
     this.money -= cost;
     this.emit({ type: 'moneySpent', amount: cost });
@@ -596,6 +839,8 @@ export class Game {
       x: this.grid.centerX(cell),
       y: this.grid.centerY(cell),
       level: 1,
+      evolution: null,
+      targeting: 'first',
       damage: stats.damage,
       cellRange: stats.cellRange,
       shootingRate: stats.shootingRate,
@@ -615,9 +860,15 @@ export class Game {
       holdStart: null,
       charging: false,
       lastShot: -10,
+      jammedUntil: -1,
+      heat: new Map(),
+      nextPulse: 0,
     };
     cell.tower = tower;
     this.towers.push(tower);
+    this.stats.built[type]++;
+    this.stats.types[tower.damageType]++;
+    this.stats.peakTowers = Math.max(this.stats.peakTowers, this.towers.length);
     this.repathEnemies();
     this.updateLinks();
     this.sound('Build');
@@ -643,6 +894,7 @@ export class Game {
     tower.towerCost += tower.upgradeCost;
     tower.upgradeCost += tower.upgradeCost / 1.5;
     tower.upgradedAt = this.time;
+    this.stats.upgrades++;
     this.updateLinks();
     this.sound('TowerUpgrade');
     this.emit({ type: 'upgraded', tower });
@@ -650,8 +902,44 @@ export class Game {
     return true;
   }
 
+  /** The two specialisations a level-4 tower can grow into. */
+  evolutionsFor(tower: Tower): [Evolution, Evolution] {
+    return EVOLUTIONS[tower.type];
+  }
+
+  canEvolve(tower: Tower): boolean {
+    return tower.level === MAX_TOWER_LEVEL && tower.evolution === null && this.money >= EVOLVE_COST[tower.type];
+  }
+
+  evolveTower(tower: Tower, evolution: Evolution): boolean {
+    if (!this.canEvolve(tower) || !EVOLUTIONS[tower.type].includes(evolution)) return false;
+    const cost = EVOLVE_COST[tower.type];
+    this.money -= cost;
+    this.emit({ type: 'moneySpent', amount: cost });
+    const base = TOWER_LEVELS[tower.type][MAX_TOWER_LEVEL - 1];
+    const bend = EVOLUTION_STATS[evolution];
+    tower.level = EVOLVE_LEVEL;
+    tower.evolution = evolution;
+    tower.damage = base.damage * 1.15 * bend.damage;
+    tower.shootingRate = base.shootingRate * bend.rate;
+    tower.cellRange = base.cellRange + bend.range;
+    tower.towerCost += cost;
+    tower.upgradedAt = this.time;
+    if (evolution === 'sniper') tower.targeting = 'strong';
+    this.stats.evolutions++;
+    this.updateLinks();
+    this.sound('TowerUpgrade');
+    this.emit({ type: 'evolved', tower });
+    this.emit({ type: 'towersChanged' });
+    return true;
+  }
+
+  setTargeting(tower: Tower, mode: Targeting): void {
+    tower.targeting = mode;
+  }
+
   sellValue(tower: Tower): number {
-    return Math.floor(tower.towerCost / 2);
+    return Math.floor(tower.towerCost * this.perks.sellRatio);
   }
 
   sellTower(tower: Tower): void {
@@ -659,10 +947,11 @@ export class Game {
     if (index < 0) return;
     this.towers.splice(index, 1);
     this.money += this.sellValue(tower);
+    this.stats.sold++;
     tower.cell.obstacle = false;
     tower.cell.tower = null;
-    const path = this.grid.findPath(this.grid.start, this.grid.goal);
-    if (path) this.globalPath = path;
+    const paths = this.computePaths();
+    if (paths) this.paths = paths;
     this.repathEnemies();
     this.updateLinks();
     this.sound('Sell');
@@ -674,15 +963,6 @@ export class Game {
       amount: this.sellValue(tower),
     });
     this.emit({ type: 'towersChanged' });
-  }
-
-  /** The path enemies would take if a tower stood on the cell, or null if it would wall them in. */
-  previewPath(cell: Cell | null): Cell[] | null {
-    if (!cell || cell.obstacle || cell === this.grid.start) return null;
-    cell.obstacle = true;
-    const path = this.grid.findPath(this.grid.start, this.grid.goal);
-    cell.obstacle = false;
-    return path;
   }
 
   /**
@@ -702,7 +982,9 @@ export class Game {
         const other = cell.tower;
         if (!other) continue;
         shapes.add(other.type);
-        if (other.damageType === 'plasma') boost += PLASMA_BOOST + (other.level - 1) * PLASMA_BOOST_PER_LEVEL;
+        if (other.damageType === 'plasma') {
+          boost += PLASMA_BOOST + (other.level - 1) * PLASMA_BOOST_PER_LEVEL + this.perks.plasmaLink;
+        }
         if (other.damageType === 'antimatter') tower.slowLink = true;
         if (other.damageType === 'ion') tower.ionLinks.push(other);
       }
@@ -726,11 +1008,15 @@ export class Game {
     return pairs;
   }
 
+  get trinityBonus(): number {
+    return TRINITY_BONUS + this.perks.trinity;
+  }
+
   /** Short descriptions of what the tower gets from its surroundings. */
   towerBonuses(tower: Tower): string[] {
     const out: string[] = [];
     if (tower.plasmaBoost > 0) out.push(`+${tower.plasmaBoost}% plasma link`);
-    if (tower.trinity) out.push(`+${TRINITY_BONUS}% trinity`);
+    if (tower.trinity) out.push(`+${this.trinityBonus}% trinity`);
     if (tower.cell.tile === 'damageBooster') out.push(`+${DAMAGE_BOOSTER_BONUS}% tile`);
     if (tower.slowLink && tower.damageType !== 'antimatter') out.push('slows (antimatter link)');
     if (tower.ionLinks.length > 0) out.push('feeds ion link');
@@ -739,15 +1025,16 @@ export class Game {
   }
 
   towerCellRange(tower: Tower): number {
-    return tower.cellRange + (tower.cell.tile === 'rangeBooster' ? RANGE_BOOSTER_BONUS : 0);
+    const tile = tower.cell.tile === 'rangeBooster' ? RANGE_BOOSTER_BONUS : 0;
+    return (tower.cellRange + tile) * this.perks.range[tower.type] * this.rules.towerRange;
   }
 
   /** Damage per shot (per second for a square), with every multiplier. */
   towerDamage(tower: Tower): number {
     let percent = DAMAGE_TYPE_BONUS[tower.damageType] + tower.plasmaBoost;
     if (tower.cell.tile === 'damageBooster') percent += DAMAGE_BOOSTER_BONUS;
-    if (tower.trinity) percent += TRINITY_BONUS;
-    return tower.damage * (1 + percent / 100);
+    if (tower.trinity) percent += this.trinityBonus;
+    return tower.damage * (1 + percent / 100) * this.perks.damage[tower.type];
   }
 
   /** The figure shown when a tower is selected. */
@@ -757,7 +1044,8 @@ export class Game {
   }
 
   towerDpsLabel(tower: Tower): string {
-    return tower.type === 'triangle' ? 'DPS x3' : 'DPS';
+    if (tower.type !== 'triangle') return 'DPS';
+    return tower.evolution === 'railgun' ? 'DPS' : tower.evolution === 'prism' ? 'DPS x6' : 'DPS x3';
   }
 
   private slows(tower: Tower): boolean {
@@ -781,8 +1069,17 @@ export class Game {
     return ((CELL * this.towerCellRange(tower) * 2 + CELL) * TOWER_SCALE) / 2;
   }
 
+  get overclocked(): boolean {
+    return this.time < this.overclockUntil;
+  }
+
+  private rateOf(tower: Tower): number {
+    return tower.shootingRate * (this.overclocked ? OVERCLOCK_RATE : 1);
+  }
+
   private updateTowers(dt: number): void {
     for (const tower of this.towers) {
+      if (this.time < tower.jammedUntil) continue;
       if (tower.type === 'circle') this.updateCircle(tower);
       else if (tower.type === 'square') this.updateSquare(tower, dt);
       else this.updateTriangle(tower);
@@ -797,13 +1094,42 @@ export class Game {
     }
   }
 
+  /** The enemy a single-target tower shoots at, according to its targeting mode. */
+  pickTarget(tower: Tower): Enemy | null {
+    let best: Enemy | null = null;
+    let bestValue = -Infinity;
+    for (const enemy of tower.targets) {
+      let value: number;
+      switch (tower.targeting) {
+        case 'first':
+          value = enemy.travelled;
+          break;
+        case 'last':
+          value = -enemy.travelled;
+          break;
+        case 'strong':
+          value = enemy.hp;
+          break;
+        case 'weak':
+          value = -enemy.hp;
+          break;
+      }
+      if (value > bestValue) {
+        bestValue = value;
+        best = enemy;
+      }
+    }
+    return best;
+  }
+
   /** Damage dealt fills the tower's ion charge, and that of its ion neighbours. */
   private chargeIon(tower: Tower, damage: number): void {
+    const gain = (damage / 4) * this.perks.ionCharge;
     if (tower.damageType === 'ion') {
-      tower.charge = Math.min(tower.charge + damage / 4, this.maxCharge(tower));
+      tower.charge = Math.min(tower.charge + gain, this.maxCharge(tower));
     }
     for (const other of tower.ionLinks) {
-      other.charge = Math.min(other.charge + (damage / 4) * ION_LINK_SHARE, this.maxCharge(other));
+      other.charge = Math.min(other.charge + gain * ION_LINK_SHARE, this.maxCharge(other));
     }
   }
 
@@ -812,46 +1138,75 @@ export class Game {
     this.refreshTargets(tower, (enemy) =>
       circleOverlapsBox(tower.x, tower.y, radius, enemy.x, enemy.y, this.enemyHalf(enemy)),
     );
-    if (tower.nextShot >= this.time || tower.targets.length === 0) return;
+    if (tower.nextShot >= this.time) return;
+    const target = this.pickTarget(tower);
+    if (!target) return;
     const damage = this.towerDamage(tower);
     this.chargeIon(tower, damage);
     tower.lastShot = this.time;
+    tower.aim = (Math.atan2(target.y - tower.y, target.x - tower.x) * 180) / Math.PI;
     this.bullets.push({
       x: tower.x,
       y: tower.y,
-      target: tower.targets[0],
-      speed: BULLET.speed,
+      target,
+      speed: BULLET.speed * (tower.evolution === 'sniper' ? 2.4 : 1),
       damage,
       damageType: tower.damageType,
       slows: this.slows(tower),
+      marks: tower.evolution === 'gatling',
       half: (BULLET.box * BULLET.scale) / 2,
-      scale: BULLET.scale,
+      scale: BULLET.scale * (tower.evolution === 'sniper' ? 1.5 : tower.evolution === 'gatling' ? 0.75 : 1),
       color: neonPair(damageTypeColor(tower.damageType)).core,
       alive: true,
     });
-    tower.nextShot = this.time + 1 / tower.shootingRate;
+    tower.nextShot = this.time + 1 / this.rateOf(tower);
     this.sound('CircleShoot');
   }
 
   private updateSquare(tower: Tower, dt: number): void {
     const half = this.squareHalf(tower);
     this.refreshTargets(tower, (enemy) => {
+      if (enemy.flying) return false;
       const eh = this.enemyHalf(enemy);
       return boxesOverlap(tower.x, tower.y, half, half, enemy.x, enemy.y, eh, eh);
     });
     if (tower.targets.length === 0) {
       tower.attacking = false;
+      tower.heat.clear();
       return;
     }
     if (!tower.attacking) {
       tower.attacking = true;
       this.sound('SquareAttackStart');
     }
-    const damage = this.towerDamage(tower) * dt;
+    const perSecond = this.towerDamage(tower) * (this.overclocked ? OVERCLOCK_RATE : 1);
     const slows = this.slows(tower);
-    for (const enemy of tower.targets) {
+    const inferno = tower.evolution === 'inferno';
+    if (inferno) {
+      const present = new Set(tower.targets.map((e) => e.id));
+      for (const id of tower.heat.keys()) if (!present.has(id)) tower.heat.delete(id);
+    }
+    for (const enemy of [...tower.targets]) {
+      let damage = perSecond * dt;
+      if (inferno) {
+        // The longer an enemy stays in the fire, the more it burns.
+        const heat = (tower.heat.get(enemy.id) ?? 0) + dt;
+        tower.heat.set(enemy.id, heat);
+        damage *= 1 + (INFERNO.ramp - 1) * Math.min(1, heat / INFERNO.time);
+      }
       this.chargeIon(tower, damage);
       this.damageEnemy(enemy, damage, tower.damageType, slows);
+    }
+    if (tower.evolution === 'quake' && this.time >= tower.nextPulse) {
+      tower.nextPulse = this.time + QUAKE.every / (this.overclocked ? OVERCLOCK_RATE : 1);
+      const burst = this.towerDamage(tower) * QUAKE.burst;
+      for (const enemy of [...tower.targets]) {
+        if (!enemy.mega && !enemy.final) enemy.frozenUntil = Math.max(enemy.frozenUntil, this.time + QUAKE.stun);
+        this.chargeIon(tower, burst);
+        this.damageEnemy(enemy, burst, tower.damageType, slows);
+      }
+      this.emit({ type: 'quake', x: tower.x, y: tower.y, radius: half });
+      this.emit({ type: 'shake', duration: 0.12 });
     }
   }
 
@@ -860,16 +1215,21 @@ export class Game {
     this.refreshTargets(tower, (enemy) =>
       circleOverlapsBox(tower.x, tower.y, radius, enemy.x, enemy.y, this.enemyHalf(enemy)),
     );
-    const target = tower.targets[0];
+    const target = this.pickTarget(tower);
     if (!target) return;
     tower.aim = (Math.atan2(target.y - tower.y, target.x - tower.x) * 180) / Math.PI;
     if (tower.nextShot >= this.time) return;
     const damage = this.towerDamage(tower);
     this.chargeIon(tower, damage);
     tower.lastShot = this.time;
-    tower.nextShot = this.time + 1 / tower.shootingRate;
+    tower.nextShot = this.time + 1 / this.rateOf(tower);
     this.sound('TriangleShoot');
-    this.spawnLasers(tower, damage * LASER.damageMultiplier, tower.damageType, LASER, false);
+    const rail = tower.evolution === 'railgun';
+    const shape = rail
+      ? { speed: LASER.speed * 2, scaleX: LASER.scaleX * 3, scaleY: LASER.scaleY * 1.6 }
+      : LASER;
+    const beams = rail ? BEAMS.railgun : tower.evolution === 'prism' ? BEAMS.prism : BEAMS.normal;
+    this.spawnLasers(tower, damage * LASER.damageMultiplier, tower.damageType, shape, false, beams);
   }
 
   private spawnLasers(
@@ -878,8 +1238,9 @@ export class Game {
     damageType: DamageType,
     shape: { speed: number; scaleX: number; scaleY: number },
     ion: boolean,
+    beams: number[],
   ): void {
-    for (const offset of LASER_ANGLES) {
+    for (const offset of beams) {
       const angle = tower.aim + offset;
       const radians = (angle * Math.PI) / 180;
       const dx = Math.cos(radians);
@@ -916,6 +1277,13 @@ export class Game {
   releaseTower(tower: Tower): void {
     tower.holdStart = null;
     tower.charging = false;
+  }
+
+  /** Releases the stored charge at once (inspector button). */
+  discharge(tower: Tower): boolean {
+    if (tower.damageType !== 'ion' || tower.charge <= 0 || !this.playing) return false;
+    this.ionAttack(tower);
+    return true;
   }
 
   /** 1 when the charging ring appears, shrinking towards 0. */
@@ -962,6 +1330,7 @@ export class Game {
         damage: base * ION_BULLET.damageMultiplier,
         damageType: 'ion',
         slows: false,
+        marks: false,
         half: (ION_BULLET.box * ION_BULLET.scale) / 2,
         scale: ION_BULLET.scale,
         color: neonPair(damageTypeColor(tower.damageType)).core,
@@ -974,16 +1343,73 @@ export class Game {
         .filter((c) => Math.hypot(this.grid.centerX(c) - tower.x, this.grid.centerY(c) - tower.y) < reach)
         .map((c) => c.index);
       this.emit({ type: 'tilePulse', cells, color: damageTypeColor('ion'), alpha: 1, times: 4, duration: 0.25 });
-      for (const enemy of this.enemies) {
-        if (enemy.alive && Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < reach) {
+      for (const enemy of [...this.enemies]) {
+        if (enemy.alive && !enemy.flying && Math.hypot(enemy.x - tower.x, enemy.y - tower.y) < reach) {
           this.damageEnemy(enemy, base * ION_SQUARE_MULTIPLIER, 'ion');
         }
       }
       this.sound('IonChargeSquare');
     } else {
-      this.spawnLasers(tower, base * ION_LASER.damageMultiplier, 'ion', ION_LASER, true);
+      this.spawnLasers(tower, base * ION_LASER.damageMultiplier, 'ion', ION_LASER, true, BEAMS.normal);
       this.sound('TriangleIonCharge');
     }
+  }
+
+  // ------------------------------------------------------------ abilities
+
+  abilityCooldown(id: AbilityId): number {
+    return ABILITIES[id].cooldown * this.perks.abilityCooldown;
+  }
+
+  /** Seconds before the ability can be used again (0 when ready). */
+  abilityWait(id: AbilityId): number {
+    return Math.max(0, this.abilityReadyAt[id] - this.time);
+  }
+
+  canUseAbility(id: AbilityId): boolean {
+    return this.playing && !this.finished && this.rules.abilities.includes(id) && this.abilityWait(id) === 0;
+  }
+
+  /** `x`, `y`: where the lance strikes (world units); ignored by the other abilities. */
+  useAbility(id: AbilityId, x = 0, y = 0): boolean {
+    if (!this.canUseAbility(id)) return false;
+    const duration = ABILITIES[id].duration * (id === 'lance' ? 1 : this.perks.abilityPower);
+    this.abilityReadyAt[id] = this.time + this.abilityCooldown(id);
+    this.stats.abilities++;
+    switch (id) {
+      case 'overclock':
+        this.overclockUntil = this.time + duration;
+        break;
+      case 'stasis':
+        for (const enemy of this.enemies) {
+          const share = enemy.mega || enemy.final ? 0.5 : 1;
+          enemy.frozenUntil = Math.max(enemy.frozenUntil, this.time + duration * share);
+        }
+        break;
+      case 'lance':
+        this.strikes.push({ x, y, at: this.time + duration });
+        break;
+      case 'aegis':
+        this.aegisUntil = this.time + duration;
+        break;
+    }
+    this.emit({ type: 'ability', id, x, y });
+    return true;
+  }
+
+  private updateStrikes(): void {
+    for (const strike of this.strikes) {
+      if (strike.at > this.time) continue;
+      const damage = LANCE.damage * this.perks.abilityPower * this.waveLife();
+      for (const enemy of [...this.enemies]) {
+        if (enemy.alive && Math.hypot(enemy.x - strike.x, enemy.y - strike.y) < LANCE.radius + this.enemyHalf(enemy)) {
+          this.damageEnemy(enemy, damage, 'ion');
+        }
+      }
+      this.emit({ type: 'lanceImpact', x: strike.x, y: strike.y, radius: LANCE.radius });
+      this.emit({ type: 'shake', duration: 0.45 });
+    }
+    this.strikes = this.strikes.filter((strike) => strike.at > this.time);
   }
 
   // ---------------------------------------------------------- projectiles
@@ -1010,6 +1436,7 @@ export class Game {
         if (!enemy.alive) continue;
         const eh = this.enemyHalf(enemy);
         if (boxesOverlap(bullet.x, bullet.y, bullet.half, bullet.half, enemy.x, enemy.y, eh, eh)) {
+          if (bullet.marks) enemy.markedUntil = this.time + MARK.time;
           this.hitByProjectile(enemy, bullet.damage, bullet.damageType, bullet.slows);
           bullet.alive = false;
           break;
@@ -1056,19 +1483,15 @@ export class Game {
   // --------------------------------------------------------------- upkeep
 
   private sweep(): void {
-    const before = this.enemies.length;
     this.enemies = this.enemies.filter((enemy) => enemy.alive);
     this.bullets = this.bullets.filter((bullet) => bullet.alive);
     this.lasers = this.lasers.filter((laser) => laser.alive);
     const s = this.spawner;
-    if (
-      before > 0 &&
-      this.enemies.length === 0 &&
-      !this.finished &&
-      !this.playerDied &&
-      s.wave === SPAWN.waves &&
-      s.progress === s.total
-    ) {
+    const waveOver = s.wave > 0 && s.queue.length === 0 && s.progress === s.total && this.enemies.length === 0;
+    if (!waveOver || s.cleared === s.wave) return;
+    s.cleared = s.wave;
+    this.emit({ type: 'waveCleared', wave: s.wave });
+    if (!this.rules.endless && s.wave === this.rules.waves && !this.finished) {
       this.finished = true;
       this.playing = false;
       this.score += this.lives * 50;

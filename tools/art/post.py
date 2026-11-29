@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Post-process raw PNGs (art-src/) into optimised WebP finals (public/assets/art/) + manifest.json,
+and build review contact sheets in art-src/.
+
+    python3 -I tools/art/post.py            # finals + manifest + contact sheets
+    python3 -I tools/art/post.py --sheets   # contact sheets only
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "art-src"
+OUT = ROOT / "public" / "assets" / "art"
+FINAL = {  # kind -> (width, height, alpha, max bytes)
+    "portrait": (768, 1152, True, 250_000),
+    "boss": (512, 512, True, 250_000),
+    "title": (1920, 1280, False, 450_000),
+    "map": (1920, 1280, False, 450_000),
+    "battle": (1920, 1280, False, 450_000),
+    "cutscene": (1920, 1280, False, 450_000),
+}
+
+
+def assets():
+    return json.loads((ROOT / "tools" / "art" / "assets.json").read_text())["assets"]
+
+
+def finals():
+    OUT.mkdir(parents=True, exist_ok=True)
+    manifest = []
+    for a in assets():
+        src = RAW / f"{a['name']}.png"
+        if not src.exists():
+            print(f"MISSING {a['name']}")
+            continue
+        w, h, alpha, limit = FINAL[a["kind"]]
+        im = Image.open(src).convert("RGBA" if alpha else "RGB")
+        if im.width * h != im.height * w:
+            raise SystemExit(f"{a['name']}: aspect ratio {im.size} does not match {w}x{h}")
+        im = im.resize((w, h), Image.LANCZOS)
+        dest = OUT / f"{a['name']}.webp"
+        for q in (82, 78, 74, 70, 65, 60, 55):
+            im.save(dest, "WEBP", quality=q, method=6, alpha_quality=90)
+            if dest.stat().st_size <= limit:
+                break
+        print(f"{a['name']:28s} {w}x{h} q{q} {dest.stat().st_size / 1024:6.0f} KB")
+        manifest.append({"name": a["name"], "file": dest.name, "width": w, "height": h,
+                         "kind": a["kind"], "alpha": alpha})
+    (OUT / "manifest.json").write_text(json.dumps({"assets": manifest}, indent=2) + "\n")
+
+
+def sheet(names, cols, cell, dest, bg=(28, 30, 40)):
+    names = [n for n in names if (RAW / f"{n}.png").exists()]
+    if not names:
+        return
+    rows = -(-len(names) // cols)
+    out = Image.new("RGB", (cols * cell[0], rows * cell[1]), bg)
+    for i, n in enumerate(names):
+        im = Image.open(RAW / f"{n}.png").convert("RGBA").resize(cell, Image.LANCZOS)
+        out.paste(im, ((i % cols) * cell[0], (i // cols) * cell[1]), im)
+    out.save(RAW / dest, quality=88)
+
+
+def sheets():
+    a = assets()
+    by = lambda k: [x["name"] for x in a if x["kind"] == k]
+    sheet(by("portrait"), 6, (320, 480), "_sheet-portraits.jpg")
+    sheet(by("title") + by("map") + by("battle"), 3, (512, 341), "_sheet-places.jpg")
+    sheet(by("cutscene"), 3, (512, 341), "_sheet-cutscenes.jpg")
+
+
+if __name__ == "__main__":
+    if "--sheets" not in sys.argv:
+        finals()
+    sheets()

@@ -5,9 +5,16 @@ export const CELL = 0.4;
 
 export type DamageType = 'plasma' | 'antimatter' | 'ion';
 export type TowerType = 'circle' | 'square' | 'triangle';
-export type EnemyType = 'circle' | 'square' | 'triangle' | 'diamond' | 'hexagon';
+export type EnemyType = 'circle' | 'square' | 'triangle' | 'diamond' | 'hexagon' | 'pentagon' | 'wisp';
 export type TileType = 'normal' | 'obstacle' | 'damageBooster' | 'rangeBooster';
 export type BoosterKind = 'damage' | 'range';
+export type AbilityId = 'overclock' | 'stasis' | 'lance' | 'aegis';
+export type Evolution = 'sniper' | 'gatling' | 'inferno' | 'quake' | 'prism' | 'railgun';
+export type Targeting = 'first' | 'last' | 'strong' | 'weak';
+
+export const TOWER_TYPES: TowerType[] = ['circle', 'square', 'triangle'];
+export const DAMAGE_TYPES: DamageType[] = ['antimatter', 'plasma', 'ion'];
+export const TARGETING_MODES: Targeting[] = ['first', 'last', 'strong', 'weak'];
 
 export type SoundKey =
   | 'ButtonClick'
@@ -54,26 +61,42 @@ export interface Enemy {
   boss: boolean;
   /** The giant that closes a boss wave. */
   mega: boolean;
+  /** Meridian herself, at the end of the campaign. */
+  final: boolean;
   /** Small fragment left by a diamond; it does not split again. */
   shard: boolean;
   slowImmune: boolean;
+  /** Flies in a straight line over the maze; squares cannot reach it. */
+  flying: boolean;
   /** Lives taken when it reaches the base. */
   livesCost: number;
   /** Simulation time of its birth, for the spawn animation. */
   born: number;
+  /** Which spawner it came from. */
+  lane: number;
   x: number;
   y: number;
-  /** Unity localScale (0.3, or 0.39 for a boss). */
+  /** Unity localScale (0.3 for a plain enemy). */
   scale: number;
   hp: number;
   maxHp: number;
   speed: number;
-  /** Own path when the enemy is off the global path, otherwise null. */
+  /** Distance walked so far: the bigger, the closer to the base. */
+  travelled: number;
+  /** Own path when the enemy is off its lane's path, otherwise null. */
   path: Cell[] | null;
   pathIndex: number;
   /** Heading in degrees, counter-clockwise from +X. */
   angle: number;
   slowUntil: number;
+  /** Stasis or a quake: it cannot move until then. */
+  frozenUntil: number;
+  /** Takes more damage until then (gatling mark). */
+  markedUntil: number;
+  /** Cannot be hurt until then (boss phase change). */
+  invulnerableUntil: number;
+  /** Inside a warden's aura this step: damage is halved. */
+  guarded: boolean;
   speedUp: boolean;
   alive: boolean;
   healthBarShown: boolean;
@@ -88,6 +111,9 @@ export interface Enemy {
   nextHeal: number;
   /** Healing spin progress in [0, 1], or -1 when idle. */
   spin: number;
+  // final boss
+  phase: number;
+  nextJam: number;
 }
 
 export interface Tower {
@@ -98,6 +124,9 @@ export interface Tower {
   x: number;
   y: number;
   level: number;
+  /** Chosen at level 5. */
+  evolution: Evolution | null;
+  targeting: Targeting;
   /** Base damage for the level, before multipliers. */
   damage: number;
   /** Base range in cells for the level, before the range booster. */
@@ -129,6 +158,12 @@ export interface Tower {
   charging: boolean;
   /** Simulation time of the last shot, for the recoil animation. */
   lastShot: number;
+  /** The final boss silenced it until then. */
+  jammedUntil: number;
+  /** Inferno: seconds each enemy has spent in the fire. */
+  heat: Map<number, number>;
+  /** Quake: time of the next shock. */
+  nextPulse: number;
 }
 
 export interface Bullet {
@@ -139,6 +174,8 @@ export interface Bullet {
   damage: number;
   damageType: DamageType;
   slows: boolean;
+  /** Gatling rounds mark their target. */
+  marks: boolean;
   /** Half size of the collision box. */
   half: number;
   /** Unity localScale of the sprite. */
@@ -177,13 +214,23 @@ export type GameEvent =
   | { type: 'towersChanged' }
   | { type: 'built'; tower: Tower }
   | { type: 'upgraded'; tower: Tower }
+  | { type: 'evolved'; tower: Tower }
   | { type: 'sold'; x: number; y: number; color: Rgb; amount: number }
   | { type: 'hit'; x: number; y: number; color: Rgb }
-  | { type: 'enemyDied'; x: number; y: number; kind: EnemyType; scale: number; bounty: number; mega: boolean }
+  | { type: 'enemyDied'; x: number; y: number; kind: EnemyType; scale: number; bounty: number; mega: boolean; final: boolean }
+  | { type: 'enemySpawned'; enemy: Enemy }
   | { type: 'healed'; x: number; y: number }
   | { type: 'ionBurst'; x: number; y: number; shape: TowerType }
+  | { type: 'quake'; x: number; y: number; radius: number }
   | { type: 'waveStarted'; wave: number; bonus: number; boss: boolean }
+  | { type: 'waveCleared'; wave: number }
   | { type: 'lifeLost'; x: number; y: number; lives: number }
+  | { type: 'ability'; id: AbilityId; x: number; y: number }
+  | { type: 'lanceImpact'; x: number; y: number; radius: number }
+  | { type: 'aegisBlock'; x: number; y: number }
+  | { type: 'combo'; count: number }
+  | { type: 'bossPhase'; x: number; y: number; phase: number }
+  | { type: 'jammed'; tower: Tower }
   | { type: 'win' }
   | { type: 'gameOver' }
   | { type: 'mapLoaded' };

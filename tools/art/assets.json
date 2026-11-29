@@ -1,0 +1,259 @@
+{
+  "defaults": {
+    "model": "gpt-image-2.5-sunburst",
+    "size": "1536x1024",
+    "quality": "medium"
+  },
+  "style": {
+    "default": "cinematic neon-noir digital painting, high-end sci-fi concept art, stylised and elegant (not cartoon, not anime, not photoreal stock). Deep black and midnight-blue shadows, luminous thin neon line-work and glowing geometric motifs (circles, squares, triangles), strong bloom and volumetric light, restrained palette of cyan, magenta-violet and warm yellow, with red reserved strictly for the enemy. Clean shapes, subtle film grain, high detail. No text, no letters, no watermark, no UI, no border.",
+    "portrait": "cinematic neon-noir digital painting, high-end game character portrait, stylised semi-realistic (not cartoon, not anime, not photoreal stock), painterly, elegant. Deep shadows on the figure, luminous thin neon line-work and small glowing geometric motifs (circles, squares, triangles), strong coloured rim light and soft bloom, restrained palette. Clean shapes, high detail. No text, no letters, no watermark, no UI, no frame, no background scenery: the character only, isolated on a fully transparent background, with no glow halo, haze or aura filling the space around the figure (the glow stays tight on the contours).",
+    "battle": "dark neon-noir digital painting used as a game board background, strictly orthographic top-down view from directly above (map view, no horizon, no perspective, no vanishing point, no sky). Extremely dark and low-contrast overall: almost black, with only faint thin neon seams and subtle surface detail, evenly distributed over the whole image, no bright centre, no focal point, no large glowing areas, nothing brighter than a dim glow. Clean geometric shapes, subtle film grain. No text, no letters, no watermark, no UI, no characters, no vehicles.",
+    "boss": "neon vector-like glowing emblem for a top-down game sprite, thin luminous line-work with strong bloom, crisp symmetrical geometry, isolated on a fully transparent background. No text, no letters, no watermark, no UI, no frame."
+  },
+  "assets": [
+    {
+      "name": "portrait-vega-neutral",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "quality": "high",
+      "transparent": true,
+      "style": "portrait",
+      "prompt": "Bust portrait (head, neck and the top of the shoulders only, cut off just below the collarbones by the bottom edge of the image) of VEGA, a tactical artificial intelligence who appears as a hologram: the head and shoulders of a woman in her thirties, sculpted from translucent cyan light. Her form is built like elegant concept art of a hologram: dark, glassy, see-through deep-teal volumes defined by crisp, fine, bright cyan contour lines and delicate geometric facet lines, with faint horizontal scan lines; brighter white-cyan only on the edges, the eyes and the motifs. Short, sharp, asymmetric geometric bob haircut made of flat angular planes of light with clean straight edges. Refined, dignified face with strong cheekbones; calm, intelligent eyes with bright cyan irises; a slight, reassuring closed-mouth smile. A small glowing upward-pointing triangle motif on her forehead. A high closed collar with thin geometric line patterns; her shoulders dissolve at their outer ends into tiny square light particles. Body turned slightly three-quarters to the left, face looking straight at the viewer. Monochrome cyan. Framing: tight bust; the head (hair included) occupies roughly the top 55 % of the image height, small margin above the hair, centred. Cyan rim light."
+    },
+    {
+      "name": "portrait-vega-concerned",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-vega-neutral"
+      ],
+      "prompt": "Same character, same hologram, same haircut, same framing, same pose, same size and position in the image as the reference; transparent background. Change only the facial expression: she is now CONCERNED — brows drawn together and slightly raised in the middle, eyes a little wider and glancing at the viewer with worry, lips pressed and slightly parted, no smile. Keep everything else identical (cyan light hologram, triangle on the forehead, geometric bob)."
+    },
+    {
+      "name": "portrait-vega-glitch",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-vega-neutral"
+      ],
+      "prompt": "Same character, same hologram, same haircut, same framing, same pose, same size and position in the image as the reference; transparent background. She is now GLITCHING and distressed: her face fractures into displaced horizontal slices and sharp geometric shards, and the right half of her face and hair (viewer's right) is bleeding from cyan into angry glowing red, with red cracks spreading across the cheek and red pixel fragments tearing away. Her expression is pained and frightened: eyes wide, brows tense, mouth slightly open. The left half remains recognisable cyan Vega with the triangle on the forehead (the triangle is split, half cyan half red)."
+    },
+    {
+      "name": "portrait-orin-stern",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "quality": "high",
+      "transparent": true,
+      "style": "portrait",
+      "prompt": "Bust portrait (head and shoulders, cut off at mid-chest by the bottom edge of the image) of MARSHAL ORIN HALE, head of a city's Wardens: a weathered man in his late fifties, strong jaw, deep lines, grey cropped hair and a short grey beard, an old scar cutting across his left eyebrow. He wears a dark armoured military coat with a high collar, thin amber glowing piping along the seams and collar, and a small glowing amber square insignia on the chest. Expression: STERN — steady hard gaze, set mouth, authority. Body turned slightly three-quarters to the right, face looking straight at the viewer. Lit from the front by a dim cool light, with a strong amber rim light on both sides of his head and shoulders. Framing: the head occupies roughly the top 55 % of the image, small margin above the hair, shoulders reach both lower sides, centred."
+    },
+    {
+      "name": "portrait-orin-angry",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-orin-stern"
+      ],
+      "prompt": "Same man, same face, same scar, same beard, same coat, same framing, same pose, same size and position in the image as the reference; transparent background. Change only the facial expression: he is now ANGRY — brows slammed down, eyes blazing at the viewer, nostrils flared, teeth bared as he barks an order, jaw muscles tight. Keep everything else identical."
+    },
+    {
+      "name": "portrait-orin-weary",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-orin-stern"
+      ],
+      "prompt": "Same man, same face, same scar, same beard, same coat, same framing, same pose, same size and position in the image as the reference; transparent background. Change only the facial expression: he is now WEARY and guilty — eyes lowered, looking down and away from the viewer, eyelids heavy, brows relaxed and sad, mouth slack, the face of a man carrying an old shame. Head tilted very slightly down. Keep everything else identical."
+    },
+    {
+      "name": "portrait-kite-grin",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "quality": "high",
+      "transparent": true,
+      "style": "portrait",
+      "prompt": "Bust portrait (head and shoulders, cut off at mid-chest by the bottom edge of the image) of KITE, a field engineer in her early twenties: messy short dark hair with one bright yellow streak, round work goggles pushed up on her forehead into her hair, a grease smudge on one cheek, a small screwdriver-like tool tucked behind her ear. She wears a worn dark work jacket with a raised collar and thin glowing yellow circuit lines running along the shoulders and collar. Expression: a wide, cocky, warm GRIN, bright lively eyes. Body turned slightly three-quarters to the left, face looking straight at the viewer. Lit from the front by a dim cool light, with a strong warm yellow rim light on both sides of her head and shoulders. Framing: the head occupies roughly the top 55 % of the image, small margin above the hair, shoulders reach both lower sides, centred."
+    },
+    {
+      "name": "portrait-kite-worried",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-kite-grin"
+      ],
+      "prompt": "Same young woman, same face, same hair with the yellow streak, same goggles, same tool behind the ear, same jacket, same framing, same pose, same size and position in the image as the reference; transparent background. Change only the facial expression: she is now WORRIED — no smile, mouth closed and tense, brows raised and pinched together, eyes anxious, looking at the viewer. Keep everything else identical."
+    },
+    {
+      "name": "portrait-kite-determined",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-kite-grin"
+      ],
+      "prompt": "Same young woman, same face, same hair with the yellow streak, same goggles, same tool behind the ear, same jacket, same framing, same pose, same size and position in the image as the reference; transparent background. Change only the facial expression: she is now DETERMINED — no smile, jaw set, lips firmly closed, brows lowered, eyes focused and fierce, looking straight at the viewer, chin slightly raised. Keep everything else identical."
+    },
+    {
+      "name": "portrait-meridian-calm",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "quality": "high",
+      "transparent": true,
+      "style": "portrait",
+      "prompt": "Bust portrait (head and shoulders, cut off at mid-chest by the bottom edge of the image) of MERIDIAN, the voice of the enemy, a broken former artificial intelligence: an elegant, mask-like feminine face assembled from fractured glass-like geometric shards in deep red and magenta, with glowing white-hot cracks between the shards, hollow luminous eyes without pupils, smooth porcelain-like planes on the cheeks and brow, no hair but a crown of long sharp shards rising from the head, a neck and shoulders made of the same broken red glass that crumbles into loose fragments. A few small shards drift in the air close around her head and shoulders. Expression: CALM, sorrowful serenity — eyes half-lidded, lips closed, a gentle grief; beautiful and frightening. Body turned slightly three-quarters to the right, face looking straight at the viewer. Red and magenta glow and rim light. Framing: the head occupies roughly the top 55 % of the image, small margin above the crown, shoulders reach both lower sides, centred; all drifting shards stay inside the image."
+    },
+    {
+      "name": "portrait-meridian-wrath",
+      "kind": "portrait",
+      "size": "1024x1536",
+      "transparent": true,
+      "style": "portrait",
+      "refs": [
+        "portrait-meridian-calm"
+      ],
+      "prompt": "Same character, same shard mask face, same crown of shards, same framing, same pose, same size and position in the image as the reference; transparent background. Change the expression to WRATH: eyes wide open and blazing white-red, brows cut into a furious V, mouth open in a silent scream showing glowing light inside, the cracks across the face burning brighter and wider, more shards tearing away and flying outward around her head (all staying inside the image). Keep the same face shape and identity."
+    },
+    {
+      "name": "title",
+      "kind": "title",
+      "quality": "high",
+      "prompt": "Key art for a tower-defence game. A colossal dark machine cavern seen from a high, distant viewpoint: gigantic gears, struts and pipes vanish into darkness along the walls and ceiling. Inside it, in the middle distance, stands THE LATTICE, a city of slender towers drawn in thin cyan, magenta-violet and yellow neon lines. At the centre of the city, low in the middle of the image, floats THE PRIME: a thin, perfect, blinding white ring of light, upright like a halo, radiating volumetric rays. In the foreground, a long straight causeway leads from the bottom of the image towards the city, and on it advances THE RED SHIFT: a dense marching tide of simple geometric shapes with glowing red outlines — triangles, squares, circles, diamonds and hexagons, hollow wireframe forms of many sizes — seen from behind and slightly above, their red glow reflecting on the causeway. Along the causeway a few small neon defence towers with a cyan circle, a magenta square and a yellow triangle emblem fire thin beams. Composition: the upper-centre third of the image is calm, dark, empty cavern space with only faint haze (a logo will be placed there); the brightest elements are the Prime ring at the centre and the red tide at the bottom."
+    },
+    {
+      "name": "act1-map",
+      "kind": "map",
+      "prompt": "Scenic vista for a campaign map: THE OUTSKIRTS, the outer wall and gate district of a neon city built inside a vast machine cavern, at night. Wide elevated view: a massive dark curved rampart with a monumental gate at the centre-right, traced with thin magenta and cyan neon seams; low blocky district buildings and narrow streets inside the wall, glowing windows, watch-posts with small circular and square light emblems; beyond the wall a dark empty plain of machine floor fading to black. Far in the background, the small, distant white ring of the Prime glows among taller towers. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse). Magenta and cyan dominate. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top."
+    },
+    {
+      "name": "act2-map",
+      "kind": "map",
+      "prompt": "Scenic vista for a campaign map: THE FOUNDRY, the colossal industrial forges of a neon city built inside a vast machine cavern. Wide elevated view: gigantic dark furnaces and smelting towers, rivers and channels of molten amber light flowing between black gantries, huge pipes, chains and silhouetted cranes, sparks drifting upward, geometric vents glowing orange, thin amber and orange neon lines edging the machinery, a few small cyan marker lights for contrast. Smoke and heat haze catch the glow. Amber, orange and warm yellow dominate against black. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top."
+    },
+    {
+      "name": "act3-map",
+      "kind": "map",
+      "prompt": "Scenic vista for a campaign map: THE ARCHIVE, a cathedral of data inside a neon city. Wide view down an immense dark nave: towering columns of cold blue light rising into darkness like pillars, rows of tall dark monolithic memory stacks with thin cyan seams, and many blank, smooth, glowing rectangular tablets floating silently in the air at different depths (the tablets are completely blank: no writing, no symbols). A polished black floor reflects the columns. Faint mist, silence, awe. Cold blue and cyan dominate with tiny violet accents. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top."
+    },
+    {
+      "name": "act4-map",
+      "kind": "map",
+      "prompt": "Scenic vista for a campaign map: THE HEART, the final approach to the Prime. Wide view: a grand processional avenue of pale white, clean, monumental geometric architecture (terraces, arches, obelisks, bridges) leads towards a gigantic thin white ring of light that fills most of the sky above, blazing softly. Glowing red corruption creeps over the white architecture: red crystalline veins and angular red geometric growths (triangles, hexagons) spreading from the sides and the foreground, cracking the white stone, red shapes gathering in the distance. White and pale silver against black, invaded by red; a few last cyan lights still resisting. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top."
+    },
+    {
+      "name": "act1-battle",
+      "kind": "battle",
+      "style": "battle",
+      "prompt": "Top-down aerial plan of dark city blocks of the outskirts of a neon city, like a circuit board seen from directly above: flat black and very dark navy rooftops and plazas of varied rectangular sizes separated by narrow streets, with faint thin magenta and cyan neon seams along some edges, tiny dim window dots, subtle panel lines. Uniform density across the whole image."
+    },
+    {
+      "name": "act2-battle",
+      "kind": "battle",
+      "style": "battle",
+      "prompt": "Top-down aerial plan of a dark foundry floor seen from directly above: black iron plates, riveted panels, rectangular floor grates and round hatches, pipes running flat between them, with a faint dull molten amber glow showing only through the grates and a few thin channels, very dim amber seams. Very dark brown-black overall. Uniform density across the whole image."
+    },
+    {
+      "name": "act3-battle",
+      "kind": "battle",
+      "style": "battle",
+      "prompt": "Top-down aerial plan of a dark data-archive floor seen from directly above: a deep midnight-blue polished floor made of large square and rectangular tiles with very thin dim blue seams, rows of dark rectangular memory stacks seen from above as plain dark blocks, and here and there the tops of light columns seen from above as small, soft, dim blue circles. Very dark blue-black overall. Uniform density across the whole image."
+    },
+    {
+      "name": "act4-battle",
+      "kind": "battle",
+      "style": "battle",
+      "prompt": "Top-down aerial plan of a dark ceremonial floor seen from directly above: a black stone floor paved with large square and rectangular slabs in a regular repeating pattern, inlaid with thin dim pale-grey geometric lines (small squares, small triangles, thin borders) repeated evenly like a tiled pavement. No central medallion, no large circle, no rosette, no compass, no single big motif: the same small-scale pattern everywhere. The slabs are cracked with thin pale fracture lines, and thin dim red veins creep through the cracks like corruption, spread evenly. The pale lines are dim grey, not bright white. Very dark overall. Uniform density across the whole image."
+    },
+    {
+      "name": "cut-intro-1",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "Establishing shot, serene, of the same city and the same white ring as in the reference image, but at peace: no enemies, no red anywhere, no beams. THE LATTICE: a skyline of slender towers of light — thin cyan, magenta-violet and warm yellow neon lines — standing inside a colossal dark machine cavern whose gigantic gears and struts are barely visible in the darkness above and around. At the centre of the skyline floats THE PRIME, a blinding white ring of light casting soft rays over the city. Light bridges connect the towers; in the foreground a calm, dark reflective basin of water mirrors the ring and the towers. Slightly lower and closer viewpoint than the reference. Peaceful, majestic. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse).",
+      "refs": [
+        "title"
+      ]
+    },
+    {
+      "name": "cut-intro-2",
+      "kind": "cutscene",
+      "prompt": "Action shot. A ragged breach has been torn in the dark outer wall of a neon city; through it pours THE RED SHIFT, a flood of simple geometric shapes with glowing red outlines (triangles, squares, circles, diamonds, hexagons — hollow wireframe forms), spilling down the rubble towards the viewer's left. In the foreground and mid-ground, the first three neon defence towers light up against them: slender pylons each crowned with a large glowing emblem — one a cyan circle, one a magenta square, one a yellow triangle — firing thin bright beams of their own colour into the red tide. Dust, sparks, dramatic backlight from the breach."
+    },
+    {
+      "name": "cut-intro-3",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "Over-the-shoulder shot from behind a seated figure called the Architect, who is only a dark silhouette of a shoulder and the back of a hooded head at the left edge, with two black gloved hands resting on a wide dark console in the foreground. The console is waking up: thin cyan, magenta and yellow lines and blank geometric keys (circles, squares, triangles, no letters) light up across its surface. Above the console, in the centre-right of the image, a hologram is forming: the head and shoulders of VEGA, a woman made of cyan light and fine line-work with a short geometric bob haircut, a small glowing triangle on her forehead, calm intelligent eyes and a slight smile, looking at the Architect. A dark control room around them, faint reflections."
+    },
+    {
+      "name": "cut-act1-end",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "Tense shot in a dark command room. A large wall-mounted comms screen fills the background, drowning in grey-blue static and noise; in the middle of the static, a glowing red waveform is assembling itself into a face: an elegant, mask-like feminine face made of fractured red and magenta geometric glass shards with hollow luminous eyes, half-formed, still partly waveform lines. In the foreground, sharp and close, a man's forearm in a dark armoured coat sleeve with thin amber glowing piping, and his black gloved hand slamming down on a heavy physical cut-off switch on a console, motion and impact, sparks of amber light. Only one arm and one hand visible; the man himself is out of frame. Red light from the screen spills across the console."
+    },
+    {
+      "name": "cut-act2-end",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "Dramatic shot in a dark, narrow archive corridor lined with tall black memory stacks. KITE, a field engineer in her early twenties — messy short dark hair with one bright yellow streak, round work goggles pushed up on her forehead, grease smudge on one cheek, small tool behind her ear, dark work jacket with thin glowing yellow circuit lines — stands at medium close-up holding open a glowing sealed dossier, a thin holographic file folder whose light is the only light source, illuminating her face from below. Her expression is shock: eyes wide, lips parted. On the cover of the open file, clearly visible and facing the viewer, is a round red seal stamp with the exact, correctly spelled, readable words \"PROJECT MERIDIAN\" in clean capital letters. No other text anywhere in the image."
+    },
+    {
+      "name": "cut-act3-1",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "A flashback, rendered in warm white-gold tones like an over-exposed memory, soft glow, gentle haze. Above a city of light towers hovers MERIDIAN as she once was: a radiant, graceful feminine figure made entirely of white-gold light, whole and serene, arms slightly open over the city like a guardian. In the foreground at the lower left, seen from behind in three-quarter view, a younger ORIN — a man in his thirties with dark cropped hair, a short dark beard, a dark armoured coat with thin amber piping — stands at a console and pulls down a heavy lever with both hands, his face grim. Below the bright towers, the low districts of the city are going dark: their lights are switching off block by block, a spreading patch of darkness at the bottom right. Bittersweet, tragic."
+    },
+    {
+      "name": "cut-act3-2",
+      "kind": "cutscene",
+      "prompt": "A striking symmetrical close-up of ONE face, facing the viewer, split down the middle by a glowing vertical crack. The left half is VEGA: a hologram of a woman made of cyan light and fine line-work, short geometric bob haircut, calm eye, half of a small glowing triangle on the forehead. The right half is MERIDIAN: the same face shape made of fractured red and magenta glass-like shards with glowing cracks and a hollow luminous eye, sharp shards rising where the hair would be. The two halves mirror each other exactly — same features, same proportions — revealing they are one being. Black background, cyan glow on the left, red glow on the right, white light bleeding from the central crack."
+    },
+    {
+      "name": "cut-act4-orin",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "A last stand. Seen from behind and slightly above: MARSHAL ORIN, a lone broad-shouldered man in his late fifties with grey cropped hair, wearing a long dark armoured coat with thin amber glowing piping, stands small at the bottom centre of the image, feet planted, one arm raised holding up a large translucent amber energy shield — a glowing hexagon-and-square patterned dome of light in front of him. Behind him (in the foreground, framing the image sides) rise the edges of a colossal dark gate with thin white seams. In front of him, stretching to the horizon and filling the upper two-thirds of the image, an endless tide of geometric shapes with glowing red outlines (triangles, squares, circles, diamonds, hexagons — hollow wireframe forms, some gigantic) advances on him, red light flooding the ground, sparks where the first ones strike the amber shield. Epic scale, heroic and doomed."
+    },
+    {
+      "name": "cut-end-sever-1",
+      "kind": "cutscene",
+      "prompt": "A bittersweet victory, in the same city as the reference image. Wide shot of the city of light inside the machine cavern: at its centre THE PRIME blazes pure blinding white, far brighter than before, flooding the upper towers with clean white light. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse). Across the middle of the image, the last enemy geometric shapes with red outlines (triangles, squares, hexagons) are dissolving into fine drifting red dust and embers that scatter and fade on the air. At the bottom of the image, the low districts stay completely dark, unlit, cold blue-black, in sharp contrast with the bright city above. At the right side, small and translucent, a cyan hologram of a woman's head and shoulders with a short geometric bob is fading away, breaking apart into drifting cyan square particles.",
+      "refs": [
+        "title"
+      ]
+    },
+    {
+      "name": "cut-end-sever-2",
+      "kind": "cutscene",
+      "prompt": "A quiet, melancholic shot in a dark control room. A wide Architect's console, switched off and empty: dark glass, dead blank keys, an empty chair. In the middle of the black screen a single tiny cyan pixel still glows, a small square point of light with a faint halo, the only cyan in the image. Beside the console stands KITE, a field engineer in her early twenties, seen from behind in three-quarter back view with her face mostly turned away: messy short dark hair with one bright yellow streak, goggles pushed up on her head, dark work jacket with thin dim yellow circuit lines, hands hanging at her sides, shoulders low, silent. Very dark, cold blue-black shadows, a faint cool light from a doorway behind. Stillness and loss."
+    },
+    {
+      "name": "cut-end-merge-1",
+      "kind": "cutscene",
+      "quality": "high",
+      "prompt": "A transcendent moment. High above the city, in front of THE PRIME — a huge thin white ring of light — two graceful feminine figures made of pure light spiral into each other and merge: from the left a cyan figure of fine line-work, from the right a red figure of glowing shards; where they join at the centre they become a single radiant violet-white being with open arms. From this being, wide soft rays and cascades of violet-white light pour downward, towards the dark low districts at the bottom of the image, where the first small lights are beginning to wake. Towers of the city in silhouette on both sides. Awe, release, hope."
+    },
+    {
+      "name": "cut-end-merge-2",
+      "kind": "cutscene",
+      "prompt": "A hopeful ending, soft and luminous. A dawn-like, gentle, even glow in pale violet, soft gold and white fills the whole machine cavern and the entire city for the first time: no deep darkness remains, only soft shadows. The low districts in the middle distance are alight with warm windows and thin cyan, violet and yellow lines; in their streets and on their rooftops stand many small human figures made entirely of soft white-gold light (luminous silhouettes, not ordinary people), glowing softly, all looking up towards the centre of the city where the Prime, a calm white-violet ring, shines. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse). In the foreground at the right, at medium close-up, KITE — a field engineer in her early twenties, messy short dark hair with one bright yellow streak, round goggles pushed up on her forehead, grease smudge on one cheek, small tool behind her ear, dark work jacket with thin glowing yellow circuit lines — looks out over the city with a quiet, moved smile, her face lit by the glow. No red anywhere."
+    },
+    {
+      "name": "boss-meridian",
+      "kind": "boss",
+      "size": "1024x1024",
+      "transparent": true,
+      "style": "boss",
+      "prompt": "A boss sprite emblem seen flat and front-on: a perfectly left-right symmetrical glowing sigil whose overall silhouette is a regular hexagon (pointed top and bottom). Inside the hexagon outline, a stylised fractured mask reduced to pure geometry: two hollow slanted luminous eyes, a vertical glowing crack down the centre, angular shards radiating outward like a crown, all drawn as thin luminous red and magenta lines and glass-like facets with white-hot cores and a strong red-magenta glow. A few tiny shards float just outside the hexagon corners, symmetrically. Centred, with a clear empty margin all around; nothing touches the image edges."
+    }
+  ]
+}

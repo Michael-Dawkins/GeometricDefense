@@ -1,4 +1,4 @@
-import type { DamageType, EnemyType, TowerType } from './types';
+import type { AbilityId, DamageType, EnemyType, Evolution, TowerType } from './types';
 
 // The numbers started from the original Unity project (Values.cs, the prefabs
 // and the main scene) and were then rebalanced for the web version.
@@ -70,21 +70,69 @@ export const SPAWN = {
   megaSpeedDivider: 1.9,
   megaScaleMultiplier: 2.5,
   megaLives: 5,
+  eliteFromWave: 2,
 };
 
 /** How enemy kinds differ from the plain ones. `from` is the first wave they appear in. */
-export const ENEMY_KINDS: Record<
-  EnemyType,
-  { from: number; weight: number; hp: number; speed: number; scale: number }
-> = {
-  triangle: { from: 1, weight: 3, hp: 1, speed: 1, scale: 1 },
-  square: { from: 1, weight: 2, hp: 1, speed: 1, scale: 1 },
-  circle: { from: 2, weight: 2.5, hp: 1, speed: 1, scale: 1 },
+export const ENEMY_KINDS: Record<EnemyType, { weight: number; hp: number; speed: number; scale: number }> = {
+  triangle: { weight: 3, hp: 1, speed: 1, scale: 1 },
+  square: { weight: 2, hp: 1, speed: 1, scale: 1 },
+  circle: { weight: 2.5, hp: 1, speed: 1, scale: 1 },
   // Splits into two fast shards.
-  diamond: { from: 3, weight: 2, hp: 0.9, speed: 1.1, scale: 1 },
+  diamond: { weight: 2, hp: 0.9, speed: 1.1, scale: 1 },
   // Heavy and impossible to slow down.
-  hexagon: { from: 5, weight: 1.6, hp: 2.3, speed: 0.72, scale: 1.2 },
+  hexagon: { weight: 1.6, hp: 2.3, speed: 0.72, scale: 1.2 },
+  // Shields the enemies around it.
+  pentagon: { weight: 1, hp: 1.5, speed: 0.85, scale: 1.1 },
+  // Flies straight to the base.
+  wisp: { weight: 1.8, hp: 0.55, speed: 1.25, scale: 0.85 },
 };
+
+export const WARDEN = { radius: 0.75, reduction: 0.5 };
+
+export const FINAL_BOSS = {
+  hpMultiplier: 34,
+  speed: 0.2,
+  scale: 0.95,
+  phases: [0.66, 0.33],
+  phaseShards: 8,
+  phaseInvulnerable: 2.5,
+  phaseSpeedUp: 1.25,
+  jamEvery: 7,
+  jamTime: 3.5,
+  jamRange: 1.6,
+};
+
+export const COMBO = { perKill: 0.03, max: 20, milestones: [5, 10, 20] };
+
+export const ABILITIES: Record<AbilityId, { cooldown: number; duration: number }> = {
+  overclock: { cooldown: 45, duration: 6 },
+  stasis: { cooldown: 60, duration: 3 },
+  lance: { cooldown: 40, duration: 0.6 },
+  aegis: { cooldown: 90, duration: 8 },
+};
+export const OVERCLOCK_RATE = 2;
+export const LANCE = { radius: 0.95, damage: 2.4 };
+export const MARK = { bonus: 0.15, time: 2 };
+
+export const EVOLVE_LEVEL = 5;
+export const EVOLVE_COST: Record<TowerType, number> = { circle: 420, square: 360, triangle: 360 };
+export const EVOLUTIONS: Record<TowerType, [Evolution, Evolution]> = {
+  circle: ['sniper', 'gatling'],
+  square: ['inferno', 'quake'],
+  triangle: ['prism', 'railgun'],
+};
+/** How each evolution bends the level-4 statistics. */
+export const EVOLUTION_STATS: Record<Evolution, { damage: number; rate: number; range: number }> = {
+  sniper: { damage: 3.2, rate: 0.45, range: 1.3 },
+  gatling: { damage: 0.62, rate: 2.4, range: 0 },
+  inferno: { damage: 1.1, rate: 1, range: 0 },
+  quake: { damage: 0.75, rate: 1, range: 0.35 },
+  prism: { damage: 0.85, rate: 1, range: 0.2 },
+  railgun: { damage: 4.2, rate: 0.8, range: 0.6 },
+};
+export const INFERNO = { ramp: 3, time: 3 };
+export const QUAKE = { every: 1.6, stun: 0.4, burst: 1.3 };
 
 export const SHARD = { count: 2, hp: 0.35, speed: 1.45, scale: 0.62 };
 
