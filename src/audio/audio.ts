@@ -280,10 +280,14 @@ export class AudioManager {
   // ------------------------------------------------------------------ voice
 
   /** Says a line. Resolves when the voice ends, is cut, or cannot be played. */
-  speak(line: Line): Promise<void> {
+  async speak(line: Line): Promise<void> {
     this.stopVoice();
     const context = this.context;
     const fallback = 900 + line.text.length * 55;
+    // Right after the first tap the context may still be waking up: wait for it.
+    if (context && context.state === 'suspended') {
+      await Promise.race([context.resume().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 600))]);
+    }
     if (!context || context.state !== 'running' || !this.voiceBus || this.volumes.voice <= 0.01) {
       return new Promise((resolve) => {
         const timer = setTimeout(() => finish(), fallback);

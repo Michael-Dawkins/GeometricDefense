@@ -95,6 +95,7 @@ def sheets():
     sheet(by("title") + by("map") + by("battle"), 3, (512, 341), "_sheet-places.jpg")
     sheet(by("cutscene"), 3, (512, 341), "_sheet-cutscenes.jpg")
     sheet(by("location") + by("ui"), 3, (640, 427), "_sheet-locations.jpg")
+    sheet([n for n in by("battle") if n.startswith("battle-")], 3, (640, 427), "_sheet-battles.jpg")
     sheet(by("codex"), 6, (320, 320), "_sheet-codex.jpg")
     sheet(by("icon") * 2, 4, (256, 256), "_sheet-icons.jpg")
 

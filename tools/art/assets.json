@@ -624,6 +624,138 @@
         "title"
       ],
       "prompt": "VICTORY, hopeful: the same city as in the reference image, at peace. The Prime at its centre shines bright and steady white. Every tower glows with clean cyan, magenta and warm yellow lights; small defence towers with circle, square and triangle emblems stand quiet along an empty, clear causeway. A soft dawn-like glow of pale gold and violet fills the cavern, light mist, calm reflections. No enemies and no red anywhere. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo)."
+    },
+    {
+      "name": "battle-m01",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act1-battle",
+        "loc-m01"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). Cracked dark paving slabs of a breached gate plaza, strewn with broken stone rubble and debris scattered evenly, a few scorch marks; faint thin magenta and cyan neon seams between some slabs, some of them broken and flickering. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m02",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act1-battle",
+        "loc-m02"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). A polished dark stone floor of an immense hall: long, straight, parallel thin neon inlay strips (dim cyan and dim magenta) running horizontally across the whole image, large rectangular slabs between them, and a row of dark square column bases seen from above along the top edge and along the bottom edge. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m03",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act1-battle",
+        "loc-m03"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). A vast plaza of large square dark glass tiles, with very thin dim cyan grid seams, faint soft blurred reflections and smudges in the glass, a slight variation of tone from tile to tile. Empty, nothing standing on it. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m04",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act2-battle",
+        "loc-m04"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). Black steel catwalk grating: several walkways of grid mesh crossing each other at right angles and diagonals, with railings seen from above as thin lines; in the gaps far below, faint dull molten amber channels glow dimly through the grating. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m05",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act2-battle",
+        "loc-m05"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). Heavy riveted black iron road plates laid in rows, with worn, dim amber hazard chevrons painted along some plate borders, bolts, seams and scratches; a faint furnace-orange glow leaking only along the top and bottom edges of the image. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m06",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act2-battle",
+        "loc-m06"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). An industrial blast-door threshold floor: parallel steel rails and guide tracks running vertically across the whole image, tie plates, gear racks and drain slots between them, dim amber warning seams and a few dim red warning seams, worn hazard stripes. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m07",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act3-battle",
+        "loc-m07"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). An old ceremonial stone floor: worn slabs engraved with many faint circular insignia rings of different sizes scattered and overlapping all over the floor (no single central ring), small engraved geometric marks (no letters), chipped edges; cold blue dust lying in the grooves, very dim blue seams. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m08",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act3-battle",
+        "loc-m08"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). A dark library floor: long dark aisles of polished tiles running horizontally, separated by the tops of long shelf rows seen from above as dark rectangular bands; along the foot of each shelf row a faint thin line of blue glow from the tablets spills onto the aisle floor. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m09",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act3-battle",
+        "loc-m09"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). A dark mirrored crystal floor made of diamond-shaped (rhombus) facets tiled evenly over the whole image like a harlequin pattern, each facet a slightly different deep blue-black, with faint blue-violet refractions and thin dim facet edges. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m10",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act4-battle",
+        "loc-m10"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). A bridge deck seen in near darkness: rectangular deck panels of dark charcoal-grey stone (only slightly paler than black, unlit, as dark as the first reference image) laid like a pavement across the whole image, each panel edged by a thin dim pale-grey line and separated by black gaps, small engraved squares at some corners; thin dim red corruption veins and tiny red crystals creep inward from the top and bottom edges across the panels. The white of the bridge survives only in those thin pale edge lines; no panel is light grey or white. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m11",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act1-battle",
+        "loc-m11"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). The ground of a poor district: dark patched concrete with mismatched repair patches, cracks, shallow black puddles with faint reflections, drain covers, scraps, and tangled dead black cables snaking across the ground; a few tiny dim warm candle-like light points scattered far apart. Almost no colour: cold grey-black with those few warm dots. Only the ground surface is visible, filling the whole frame edge to edge."
+    },
+    {
+      "name": "battle-m12",
+      "kind": "battle",
+      "style": "battle",
+      "quality": "high",
+      "refs": [
+        "act4-battle",
+        "loc-m12"
+      ],
+      "prompt": "The FLOOR of the place shown in the second reference image, seen straight from above as a flat plan. Take the viewpoint (true top-down, orthographic), the darkness, the low contrast and the rendering from the FIRST reference image; take only the colours and materials from the SECOND reference image (ignore its perspective, its brightness, its sky and its buildings). The floor of the Prime chamber: black, engraved with thin dim pale-grey lines: very large concentric ring engravings whose common centre lies far outside the image, so that only wide parallel arcs sweep across the whole frame, crossed by thin radial lines; small red glass shards scattered sparsely near the four edges only. The lines are thin and dim grey, not bright white; the floor stays black. Only the ground surface is visible, filling the whole frame edge to edge."
     }
   ]
 }

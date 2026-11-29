@@ -227,6 +227,37 @@ await check('the last mission runs: abilities, evolutions and the final boss', a
   await page.waitForSelector('.boss-bar');
 });
 
+await check('a defeat offers another try', async () => {
+  await page.evaluate(() => {
+    const gd = window.geometricDefense;
+    gd.deploy(gd.MISSIONS[0]);
+    const game = gd.battle.game;
+    game.startNextWave();
+    for (let i = 0; i < 60 * 200 && !game.finished; i++) game.step(1 / 60);
+  });
+  await page.waitForSelector('[data-testid=debrief]', { timeout: 20000 });
+  assert.match(await page.locator('.debrief-panel').innerText(), /THE PRIME IS DARK/i);
+  await page.getByTestId('retry').click();
+  await page.waitForSelector('[data-testid=hud]');
+  assert.equal(await page.evaluate(() => window.geometricDefense.battle.game.lives), 10);
+});
+
+await check('settings show the transfer code and keep the volumes', async () => {
+  await page.evaluate(() => window.geometricDefense.go({ name: 'title' }));
+  await page.getByTestId('settings').click();
+  await page.waitForSelector('[data-testid=settings-panel]');
+  assert.match(await page.getByTestId('sync-code').innerText(), /^[0-9a-f]{32}$/);
+  const saved = await page.evaluate(async () => {
+    const gd = window.geometricDefense;
+    gd.profile.updateSettings({ music: 0.25 });
+    const code = document.querySelector('[data-testid=sync-code]').textContent;
+    await new Promise((resolve) => setTimeout(resolve, 3500));
+    const r = await fetch(`./api/save/${code}`);
+    return r.ok ? (await r.json()).settings.music : null;
+  });
+  assert.equal(saved, 0.25);
+});
+
 // ------------------------------------------------------------------ phone
 const phone = await newPage({ width: 390, height: 844 }, { deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 await check('on a phone the battle fits and towers can be placed by touch', async () => {

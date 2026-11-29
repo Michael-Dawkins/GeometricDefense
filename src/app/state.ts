@@ -45,6 +45,7 @@ export function initApp(instance: App): void {
   });
   applySettings();
   instance.battle.onFinish = finishBattle;
+  instance.audio.music('title');
 }
 
 export function applySettings(): void {

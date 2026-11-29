@@ -29,7 +29,7 @@ RAW = ROOT / "art-src"
 LOG = ART / "log.jsonl"
 KEY_FILE = Path.home() / ".config" / "mimamo" / "openai_api_key"
 API = "https://api.openai.com/v1"
-BUDGET = 13.1  # wave 1 spent 1.12 of its 22; wave 2 is capped at 12 on top of that
+BUDGET = 7.43  # cumulative: waves 1+2 spent 3.43; wave 3 is capped at 4 on top of that
 
 # US dollars per million tokens (same for sunburst and flare on this account).
 PRICE = {"text_in": 5.0, "image_in": 8.0, "image_out": 30.0}

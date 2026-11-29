@@ -23,13 +23,20 @@ import {
 const TOWER_KEYS: Record<TowerType, string> = { circle: '1', square: '2', triangle: '3' };
 const ABILITY_KEYS = ['Z', 'X', 'C', 'V'];
 
-function TopBar({ hud, mission }: { hud: HudSnapshot; mission: Mission }): JSX.Element {
+function TopBar({ hud, mission, onMenu }: { hud: HudSnapshot; mission: Mission; onMenu: () => void }): JSX.Element {
   const { battle } = app();
   const segments = hud.endless ? 0 : hud.waves;
   return (
     <div class="hud-top">
-      <button type="button" class="hud-btn" data-testid="pause" onClick={() => battle.togglePause()} title="Pause (Space)">
-        {hud.playing ? '❚❚' : '▶'}
+      <button
+        type="button"
+        class="hud-btn"
+        data-testid="pause"
+        // Before the first wave nothing is running yet: the button just opens the menu.
+        onClick={() => (hud.wave === 0 ? onMenu() : battle.togglePause())}
+        title="Pause (Space)"
+      >
+        {hud.playing ? '❚❚' : hud.wave === 0 ? '☰' : '▶'}
       </button>
       <div class="hud-wave">
         <span class="eyebrow">{hud.endless ? 'Survival' : mission.title}</span>
@@ -308,14 +315,13 @@ function Comms(): JSX.Element | null {
   );
 }
 
-function PauseMenu({ mission, endless }: { mission: Mission; endless: boolean }): JSX.Element {
-  const { battle } = app();
+function PauseMenu({ mission, endless, onResume, started }: { mission: Mission; endless: boolean; onResume: () => void; started: boolean }): JSX.Element {
   return (
     <div class="pause-menu" data-testid="pause-menu">
-      <span class="eyebrow">Paused</span>
+      <span class="eyebrow">{started ? 'Paused' : 'Planning'}</span>
       <h2>{mission.title}</h2>
-      <Button class="primary big" testId="resume" onClick={() => battle.togglePause()}>
-        Resume
+      <Button class="primary big" testId="resume" onClick={onResume}>
+        {started ? 'Resume' : 'Back'}
       </Button>
       <Button onClick={() => deploy(mission, endless)}>Restart</Button>
       <Button onClick={() => (settingsOpen.value = true)}>Settings</Button>
@@ -333,7 +339,7 @@ export function Hud({ mission, endless }: { mission: Mission; endless: boolean }
   const hud = battle.hud.value;
   const top = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState(false);
+  const [manual, setManual] = useState(false);
 
   // Tell the field how much room the interface takes, so the map fits between.
   useEffect(() => {
@@ -367,13 +373,13 @@ export function Hud({ mission, endless }: { mission: Mission; endless: boolean }
 
   if (!hud) return null;
   // The pause menu shows once the game has started; before the first wave the player is just planning.
-  const paused = !hud.playing && !hud.finished && hud.wave > 0;
-  if (paused !== menu) setMenu(paused);
+  const started = hud.wave > 0;
+  const menu = !hud.finished && (started ? !hud.playing : manual);
 
   return (
     <div class={`hud ${hud.aiming ? 'aiming' : ''}`} style={{ '--energy': ENERGY_COLOR[hud.energy] }} data-testid="hud">
       <div ref={top} class="hud-top-wrap">
-        <TopBar hud={hud} mission={mission} />
+        <TopBar hud={hud} mission={mission} onMenu={() => setManual((open) => !open)} />
       </div>
       <Comms />
       <WaveCall hud={hud} />
@@ -382,7 +388,14 @@ export function Hud({ mission, endless }: { mission: Mission; endless: boolean }
       <div ref={bottom} class="hud-bottom-wrap">
         <Dock hud={hud} />
       </div>
-      {menu && <PauseMenu mission={mission} endless={endless} />}
+      {menu && (
+        <PauseMenu
+          mission={mission}
+          endless={endless}
+          started={started}
+          onResume={() => (started ? battle.togglePause() : setManual(false))}
+        />
+      )}
     </div>
   );
 }

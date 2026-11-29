@@ -106,7 +106,7 @@ export function Debrief({ result, outcome, survivalBest }: Props): JSX.Element {
           </ul>
         )}
 
-        {outcome && (outcome.shards > 0 || outcome.booster || outcome.unlockedNext) && (
+        {outcome && (outcome.shards > 0 || outcome.booster !== null || outcome.unlockedNext !== null) && (
           <div class="rewards">
             {outcome.shards > 0 && (
               <div class="reward">
@@ -115,6 +115,7 @@ export function Debrief({ result, outcome, survivalBest }: Props): JSX.Element {
             )}
             {outcome.booster && <div class="reward">+1 {outcome.booster} booster tile</div>}
             {outcome.unlockedNext && <div class="reward">Next: {outcome.unlockedNext.title}</div>}
+            {outcome.fresh.victory && mission.index === 3 && <div class="reward">The Lab is open</div>}
           </div>
         )}
 
