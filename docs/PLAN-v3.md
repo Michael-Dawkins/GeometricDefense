@@ -145,3 +145,5 @@ Until then battles use the procedural engine; `npx vite-node tools/audio.ts musi
 
 - Delivered: deployed on k3s, 137 unit tests, 16 end-to-end checks. OpenAI total ≈ 4.3 $; ElevenLabs ≈ 1.4 $.
 - Open: the 8 missing music tracks (after the ElevenLabs reset), a human playtest of the balance and of the audio.
+- 2026-11-29 (later): Michael raised the ElevenLabs ceiling; the 8 missing tracks were generated and wired
+  (battle themes per act, boss, victory and defeat jingles, ending theme).

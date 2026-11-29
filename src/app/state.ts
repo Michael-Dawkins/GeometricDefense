@@ -60,8 +60,8 @@ const MUSIC: Partial<Record<Screen['name'], string>> = {
   briefing: 'map',
   lab: 'map',
   codex: 'map',
-  choice: 'title',
-  credits: 'title',
+  choice: 'ending',
+  credits: 'ending',
 };
 
 export function go(next: Screen): void {
@@ -70,8 +70,8 @@ export function go(next: Screen): void {
   audio.stopVoice();
   const track = MUSIC[next.name];
   if (track) audio.music(track);
-  if (next.name === 'cutscene') audio.music(next.id === 'sever' || next.id === 'merge' ? 'title' : 'map');
-  if (next.name === 'debrief') audio.music(next.result.won ? 'title' : 'map');
+  if (next.name === 'cutscene') audio.music(next.id === 'sever' || next.id === 'merge' ? 'ending' : 'map');
+  if (next.name === 'debrief') audio.music('map');
   screen.value = next;
 }
 

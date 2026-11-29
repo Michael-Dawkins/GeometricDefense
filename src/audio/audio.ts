@@ -247,6 +247,24 @@ export class AudioManager {
     });
   }
 
+  /** Plays a short recorded piece once, over the current music (victory, defeat). */
+  jingle(name: string): void {
+    const context = this.context;
+    if (!context || !this.musicBus) return;
+    void this.load(`music/${name}.mp3`).then((buffer) => {
+      if (!buffer || !this.musicBus || !this.duck) return;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      const gain = context.createGain();
+      gain.gain.value = 0.9;
+      source.connect(gain).connect(this.musicBus);
+      // The looping music steps back while the jingle plays.
+      this.duck.gain.setTargetAtTime(0.15, context.currentTime, 0.1);
+      source.onended = () => this.duck?.gain.setTargetAtTime(1, context.currentTime, 0.8);
+      source.start();
+    });
+  }
+
   private fadeOutTrack(): void {
     const context = this.context;
     const playing = this.playing;

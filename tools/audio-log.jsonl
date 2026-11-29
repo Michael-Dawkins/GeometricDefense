@@ -216,3 +216,11 @@
 {"time":"2026-11-29T01:37:59.579Z","kind":"sfx","name":"glitch","seconds":0.8,"bytes":13835}
 {"time":"2026-11-29T01:38:07.661Z","kind":"music","name":"map","seconds":60,"bytes":961350}
 {"time":"2026-11-29T01:38:08.819Z","kind":"music","name":"title","seconds":80,"bytes":1280253}
+{"time":"2026-11-29T09:59:51.660Z","kind":"music","name":"act1","seconds":90,"bytes":1441585}
+{"time":"2026-11-29T09:59:52.758Z","kind":"music","name":"act2","seconds":90,"bytes":1441585}
+{"time":"2026-11-29T10:00:01.136Z","kind":"music","name":"act3","seconds":90,"bytes":1441585}
+{"time":"2026-11-29T10:00:03.303Z","kind":"music","name":"act4","seconds":90,"bytes":1441585}
+{"time":"2026-11-29T10:00:07.034Z","kind":"music","name":"victory","seconds":12,"bytes":193141}
+{"time":"2026-11-29T10:00:10.630Z","kind":"music","name":"defeat","seconds":10,"bytes":160540}
+{"time":"2026-11-29T10:00:11.585Z","kind":"music","name":"boss","seconds":90,"bytes":1440749}
+{"time":"2026-11-29T10:00:18.594Z","kind":"music","name":"ending","seconds":70,"bytes":1119756}

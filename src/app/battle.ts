@@ -351,11 +351,11 @@ export class Battle {
         break;
       case 'win':
         this.field.celebrate(6);
-        this.audio.stinger('win');
+        this.audio.jingle('victory');
         this.end(true, 2600);
         break;
       case 'gameOver':
-        this.audio.stinger('lose');
+        this.audio.jingle('defeat');
         this.end(false, 1400);
         break;
       default:
