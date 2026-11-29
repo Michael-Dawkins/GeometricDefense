@@ -8,7 +8,10 @@
     "default": "cinematic neon-noir digital painting, high-end sci-fi concept art, stylised and elegant (not cartoon, not anime, not photoreal stock). Deep black and midnight-blue shadows, luminous thin neon line-work and glowing geometric motifs (circles, squares, triangles), strong bloom and volumetric light, restrained palette of cyan, magenta-violet and warm yellow, with red reserved strictly for the enemy. Clean shapes, subtle film grain, high detail. No text, no letters, no watermark, no UI, no border.",
     "portrait": "cinematic neon-noir digital painting, high-end game character portrait, stylised semi-realistic (not cartoon, not anime, not photoreal stock), painterly, elegant. Deep shadows on the figure, luminous thin neon line-work and small glowing geometric motifs (circles, squares, triangles), strong coloured rim light and soft bloom, restrained palette. Clean shapes, high detail. No text, no letters, no watermark, no UI, no frame, no background scenery: the character only, isolated on a fully transparent background, with no glow halo, haze or aura filling the space around the figure (the glow stays tight on the contours).",
     "battle": "dark neon-noir digital painting used as a game board background, strictly orthographic top-down view from directly above (map view, no horizon, no perspective, no vanishing point, no sky). Extremely dark and low-contrast overall: almost black, with only faint thin neon seams and subtle surface detail, evenly distributed over the whole image, no bright centre, no focal point, no large glowing areas, nothing brighter than a dim glow. Clean geometric shapes, subtle film grain. No text, no letters, no watermark, no UI, no characters, no vehicles.",
-    "boss": "neon vector-like glowing emblem for a top-down game sprite, thin luminous line-work with strong bloom, crisp symmetrical geometry, isolated on a fully transparent background. No text, no letters, no watermark, no UI, no frame."
+    "boss": "neon vector-like glowing emblem for a top-down game sprite, thin luminous line-work with strong bloom, crisp symmetrical geometry, isolated on a fully transparent background. No text, no letters, no watermark, no UI, no frame.",
+    "codex": "museum plate for a game codex: a single subject, centred, on a near-black background with a subtle dark glossy floor and a faint reflection of the subject under it, soft dark vignette, nothing else in the frame. Cinematic neon-noir digital painting, high-end sci-fi concept art, luminous thin neon line-work, glass-like translucent facets, strong bloom, clean shapes, subtle film grain, high detail. Three-quarter view from slightly above, the same camera, lighting and scale for every plate of the set; the subject fills about 60 % of the frame. No text, no letters, no numbers, no watermark, no UI, no border, no frame.",
+    "icon": "game ability icon: bold, simple, flat, front-on neon line icon made of thick luminous tube lines of one constant weight with a white-hot core and a coloured glow, very few strokes, large clear shapes readable at tiny size, perfectly centred with an empty margin all around, isolated on a fully transparent background, no backdrop plate, no circle or square behind it unless described. No text, no letters, no numbers, no watermark.",
+    "logo": "game logo wordmark, flat and front-on, isolated on a fully transparent background, no backdrop, no plate, no scenery. Neon tube lettering with a white-hot core and a tight glow. No other text, no tagline, no watermark."
   },
   "assets": [
     {
@@ -133,7 +136,10 @@
     {
       "name": "act1-map",
       "kind": "map",
-      "prompt": "Scenic vista for a campaign map: THE OUTSKIRTS, the outer wall and gate district of a neon city built inside a vast machine cavern, at night. Wide elevated view: a massive dark curved rampart with a monumental gate at the centre-right, traced with thin magenta and cyan neon seams; low blocky district buildings and narrow streets inside the wall, glowing windows, watch-posts with small circular and square light emblems; beyond the wall a dark empty plain of machine floor fading to black. Far in the background, the small, distant white ring of the Prime glows among taller towers. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse). Magenta and cyan dominate. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top."
+      "prompt": "Scenic vista for a campaign map: THE OUTSKIRTS, the outer wall and gate district of a neon city built inside a vast machine cavern, at night. Wide elevated view: a massive dark curved rampart with a monumental gate at the centre-right, traced with thin magenta and cyan neon seams; low blocky district buildings and narrow streets inside the wall, glowing windows, watch-posts with small circular and square light emblems; beyond the wall a dark empty plain of machine floor fading to black. Far in the background stands the same city as in the reference image (seen here from outside its wall, much further away): among its towers the small, distant white ring of the Prime glows among taller towers. The Prime is always an UPRIGHT, vertical, perfectly circular thin ring standing on its edge and facing the viewer like a round portal or gateway (never a horizontal halo, never an ellipse). Magenta and cyan dominate. Readable sense of place across the middle of the image; the image darkens strongly towards all four edges and corners (heavy vignette) so that interface elements can sit on top.",
+      "refs": [
+        "title"
+      ]
     },
     {
       "name": "act2-map",
@@ -192,7 +198,10 @@
       "name": "cut-intro-3",
       "kind": "cutscene",
       "quality": "high",
-      "prompt": "Over-the-shoulder shot from behind a seated figure called the Architect, who is only a dark silhouette of a shoulder and the back of a hooded head at the left edge, with two black gloved hands resting on a wide dark console in the foreground. The console is waking up: thin cyan, magenta and yellow lines and blank geometric keys (circles, squares, triangles, no letters) light up across its surface. Above the console, in the centre-right of the image, a hologram is forming: the head and shoulders of VEGA, a woman made of cyan light and fine line-work with a short geometric bob haircut, a small glowing triangle on her forehead, calm intelligent eyes and a slight smile, looking at the Architect. A dark control room around them, faint reflections."
+      "prompt": "Over-the-shoulder shot from behind a seated figure called the Architect, who is only a dark silhouette of a shoulder and the back of a hooded head at the left edge, with two black gloved hands resting on a wide dark console in the foreground. The console is waking up: thin cyan, magenta and yellow lines and blank geometric keys (circles, squares, triangles, no letters) light up across its surface. Above the console, in the centre-right of the image, a hologram is forming: the head and shoulders of VEGA, exactly the cyan hologram character of the reference image (same face, same faceted geometric bob haircut, same triangle on her forehead, same high collar, shoulders dissolving into square particles), translucent, projected from the console by a thin cone of light, calm with a slight smile, looking at the Architect. A dark control room around them, faint reflections.",
+      "refs": [
+        "portrait-vega-neutral"
+      ]
     },
     {
       "name": "cut-act1-end",
@@ -215,7 +224,11 @@
     {
       "name": "cut-act3-2",
       "kind": "cutscene",
-      "prompt": "A striking symmetrical close-up of ONE face, facing the viewer, split down the middle by a glowing vertical crack. The left half is VEGA: a hologram of a woman made of cyan light and fine line-work, short geometric bob haircut, calm eye, half of a small glowing triangle on the forehead. The right half is MERIDIAN: the same face shape made of fractured red and magenta glass-like shards with glowing cracks and a hollow luminous eye, sharp shards rising where the hair would be. The two halves mirror each other exactly — same features, same proportions — revealing they are one being. Black background, cyan glow on the left, red glow on the right, white light bleeding from the central crack."
+      "prompt": "A striking symmetrical extreme close-up of ONE face, perfectly frontal, facing the viewer, split down the middle by a glowing vertical crack. The left half is VEGA, the cyan hologram character of the first reference image: translucent cyan light and fine line-work, faceted geometric bob haircut, calm eye, half of the small glowing triangle on the forehead. The right half is MERIDIAN, the red character of the second reference image: the same face shape made of fractured red and magenta glass-like shards with glowing cracks and a hollow luminous eye, sharp shards rising where the hair would be. The two halves mirror each other exactly — same features, same proportions, eyes at the same height, one continuous mouth and nose — revealing that they are one being. Pure black background, cyan glow on the left, red glow on the right, white light bleeding from the central crack.",
+      "refs": [
+        "portrait-vega-neutral",
+        "portrait-meridian-calm"
+      ]
     },
     {
       "name": "cut-act4-orin",
@@ -254,6 +267,361 @@
       "transparent": true,
       "style": "boss",
       "prompt": "A boss sprite emblem seen flat and front-on: a perfectly left-right symmetrical glowing sigil whose overall silhouette is a regular hexagon (pointed top and bottom). Inside the hexagon outline, a stylised fractured mask reduced to pure geometry: two hollow slanted luminous eyes, a vertical glowing crack down the centre, angular shards radiating outward like a crown, all drawn as thin luminous red and magenta lines and glass-like facets with white-hot cores and a strong red-magenta glow. A few tiny shards float just outside the hexagon corners, symmetrically. Centred, with a clear empty margin all around; nothing touches the image edges."
+    },
+    {
+      "name": "logo",
+      "kind": "logo",
+      "quality": "high",
+      "transparent": true,
+      "style": "logo",
+      "prompt": "The wordmark of a video game: the exact words \"GEOMETRIC DEFENSE\" in capital letters on two centred lines — first line GEOMETRIC (letters G-E-O-M-E-T-R-I-C), second line DEFENSE (letters D-E-F-E-N-S-E), spelled exactly like that, each letter appearing once in order, both lines the same width. Wide, geometric sans-serif letterforms built from straight lines and perfect arcs, drawn as thin luminous neon tubes: white-hot core, glow shifting from cyan on the left to magenta on the right. Three small ornaments integrated in the design: a small cyan circle outline, a small magenta square outline and a small yellow triangle outline, sitting in a row centred under the second line between two thin horizontal lines. Centred with a generous empty margin all around; nothing touches the image edges."
+    },
+    {
+      "name": "loc-m01",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act1-map"
+      ],
+      "prompt": "THRESHOLD: the breached outer gate of the same city as in the reference image, at night, seen from outside at ground level. A colossal dark rampart fills the frame, traced with thin magenta and cyan neon seams; where its monumental gate stood there is now a jagged, glowing hole torn through the wall, its broken edges white-hot and smouldering, rubble spilled in front, city light and haze pouring out through the gap. Small watch-lights with circle and square emblems along the top of the wall. No enemies visible. Magenta and cyan dominate. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m02",
+      "kind": "location",
+      "quality": "high",
+      "prompt": "THE LONG HALL: inside THE LATTICE, a city of slender neon towers built inside a colossal dark machine cavern (gigantic gears, struts and pipes lost in darkness), an immense, perfectly straight colonnaded hall receding to a single central vanishing point: two endless rows of towering dark square columns, a polished black floor with long thin neon strips (cyan, magenta) running along it towards the vanishing point, faint light at the far end, tiny geometric emblems on the columns. Monumental, empty, silent. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m03",
+      "kind": "location",
+      "quality": "high",
+      "prompt": "OPEN GROUND: inside a colossal dark machine cavern, a wide, flat, empty plaza of dark glass stretching to the horizon under the cavern ceiling of gigantic gears and struts. Faint cyan and magenta grid lines in the glass, low mist. Far away on the horizon stands one giant, ominous red geometric silhouette: a huge hollow hexagon outline glowing red through the haze, its reflection a long red streak on the glass. Nothing else: exposed, no cover, dread. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m04",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act2-map"
+      ],
+      "prompt": "CROSSWINDS: the Foundry district of the same world as the reference image: several black steel catwalks crossing each other at different heights and angles over rivers of molten amber light, tall forge chimneys and smelting towers behind, sparks and hot haze blowing sideways across the scene, thin amber and orange neon edging, a few small cyan marker lights. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m05",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act2-map"
+      ],
+      "prompt": "SERPENT: the Foundry district of the same world as the reference image, seen from high above at an oblique angle: one long elevated road winding in wide S-curves like a snake between massive dark furnaces, the road edged with thin amber neon lines, molten glow in the pits below, chimneys and cranes, smoke. The whole serpentine shape of the road is clearly readable. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m06",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act2-map"
+      ],
+      "prompt": "TWIN GATES: the Foundry district of the same world as the reference image: two enormous identical industrial gates standing side by side in a towering black iron wall, seen from the front at ground level. Both gates are shut, and both glow menacing red at their seams — thin lines of red light leaking around the edges and through the central joints, red haze seeping out. Amber foundry light on the surrounding pipes and gantries. Symmetrical, ominous. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m07",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act3-map"
+      ],
+      "prompt": "THE VAULT: the Archive district of the same world as the reference image: a gigantic sealed circular vault door set in a dark wall, seen from the front. The door is covered with concentric rings of old worn abstract insignia (circles, squares, triangles, engraved geometric marks — no letters), heavy locking bars; cold blue light leaks through the thin gap around the door; dust hangs in the light beams, a forgotten place. A tiny lone figure silhouette at its foot for scale. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m08",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act3-map"
+      ],
+      "prompt": "THE STACKS: the Archive district of the same world as the reference image: endless towering shelves receding into darkness, filled with rows of softly glowing blank blue memory tablets (no writing), narrow aisles, cold blue light. Between the stacks fly a handful of small red winged shapes: kite-like red neon outline triangles with thin wings and short light trails, intruders darting through the aisles — the only red in the image. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m09",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "portrait-vega-neutral",
+        "portrait-meridian-calm"
+      ],
+      "prompt": "DIAMOND MIND: a vast diamond-shaped (rhombus) chamber made entirely of mirrored deep-blue crystal facets, seen from inside. In the mirrored facets appear huge faint reflections of two faces: on the left side facets the cyan hologram woman of the first reference image, on the right side facets the red shard-mask woman of the second reference image, ghostly, fragmented across several facets, facing each other. A thin walkway of light crosses the chamber floor. Cold blue dominates. Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m10",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "act4-map"
+      ],
+      "prompt": "CAUSEWAY: the final approach in the same world as the reference image: a long, narrow, pale white bridge with no railing running straight from the foreground towards the Prime, which is large in the upper centre. Red corruption creeps along both edges of the bridge: red crystalline veins and small angular red growths cracking the white surface. Dark abyss on both sides, white architecture in the far distance. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo). Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "loc-m11",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "title"
+      ],
+      "prompt": "THE DIM: the low districts beneath the city of the reference image: dark, crowded, stacked tenements and narrow alleys with almost no light — only a few scattered tiny warm candle-like points in windows. In the middle stands a tall dead relay tower: a dark, unlit pylon with broken antennas and a dead ring at its top. Far above, in the upper part of the image, the bright neon city and the small white ring of the Prime shine, out of reach, their light barely touching the rooftops. Poverty, cold blue-black shadows. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo). Composition: the bright city is at the very top; the tenements and the dead tower fill the middle; the bottom third is the darkest part."
+    },
+    {
+      "name": "loc-m12",
+      "kind": "location",
+      "quality": "high",
+      "refs": [
+        "portrait-meridian-calm"
+      ],
+      "prompt": "PRIME: the inside of the Prime, a cathedral of white light: immense pale architecture of pure light, ribs and arches of radiance, and at its centre the ring itself, enormous, filling most of the upper image. Before the ring, the red glass shards of the character in the reference image are gathering: a swirling cloud of red and magenta shards assembling into the vague outline of her mask-like face and crowned head, small against the giant ring, the only red in a white world. A white floor like still water reflects everything. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo). Establishing shot for a mission briefing. Composition: the subject sits in the upper two-thirds; the bottom third of the image is much darker and calmer (text will be placed there)."
+    },
+    {
+      "name": "codex-enemy-triangle",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE SPRINTER: a sharp, narrow, elongated triangle like an arrowhead, leaning steeply forward as it dashes to the right, with speed streaks and a few after-image triangle outlines trailing behind it. Fast, aggressive."
+    },
+    {
+      "name": "codex-enemy-square",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE HEALER: a hovering upright square made of several concentric nested square outlines, with a soft pulsing ring of gentler rose-red light expanding outward from its centre like a healing wave, small plus-like sparkles of light rising around it. Calm but sinister. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-circle",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE SHIELDED: a hovering upright ring (thick circle outline with a small bright core) entirely wrapped in a translucent spherical shield bubble with a faint hexagonal pattern and bright rim highlights. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-diamond",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE SPLITTER: a hovering diamond (rhombus) cracking apart down the middle with a white-hot fracture, in the act of splitting into two smaller diamond shards that pull away from each other, fragments and sparks between them. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-hexagon",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE BRUTE: a heavy, thick, armoured hexagonal block, with layered plate-like hexagon outlines bolted over each other, slow and massive, pressing down on the floor. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-pentagon",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE WARDEN: a hovering upright pentagon with a bright core, projecting a large translucent protective dome of rose-red light around itself, the dome's edge a thin glowing arc touching the floor. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-wisp",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE WISP: a small, light, kite-like shape — a slim dart with two thin triangular wings — flying high above the floor, banking, with a long thin curling trail of light behind it. Small in the frame compared with the other creatures, airborne. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-enemy-giant",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-enemy-triangle"
+      ],
+      "prompt": "A creature of THE RED SHIFT, an enemy made of pure geometry: glowing red neon outlines with translucent dark-red glass facets, white-hot red at the edges, menacing. THE COLOSSUS: a colossal upright hexagon towering like a monument, made of many layered hexagon outlines with a burning core, seen from low down; at its foot a crowd of tiny red triangles, squares and circles looks minuscule, giving the scale. Same rendering, same red, same line weight, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-tower-circle",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing cyan neon ring (circle outline), firing one bright cyan bolt of light towards the upper right. Cyan is the only colour."
+    },
+    {
+      "name": "codex-tower-square",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing magenta neon square (square outline), radiating a low burning field: a wide disc of shimmering magenta heat and small flames spreading over the floor around the tower. Magenta is the only colour. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-tower-triangle",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing yellow neon triangle (triangle outline), firing three thin yellow beams at once that fan out towards the upper right. Yellow is the only colour. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-sniper",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing cyan neon ring with a long, slender focusing barrel made of light — a line of progressively smaller rings aligned like a telescope — aimed towards the upper right, a thin precise laser sight line. Cyan is the only colour. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-gatling",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing cyan neon ring surrounded by six smaller cyan rings arranged in a circle around it, spinning fast with motion blur like a rotary cannon, spraying a stream of many small bolts towards the upper right. Cyan is the only colour. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-inferno",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing magenta neon square engulfed in tall rising neon flames of magenta and hot pink-white that lick upward around it. Magenta is the only colour. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-quake",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a heavy glowing magenta neon square slamming down onto the floor, sending out concentric shockwave rings across the floor and cracking it, dust and fragments leaping up. Magenta is the only colour. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-prism",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing yellow neon triangle, glass-like as a prism, splitting light into exactly six thin beams that fan out in different directions. Yellow-white, with faint spectral tints in the beams. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "codex-evo-railgun",
+      "kind": "codex",
+      "quality": "high",
+      "size": "1024x1024",
+      "style": "codex",
+      "refs": [
+        "codex-tower-circle"
+      ],
+      "prompt": "A defence tower of the city: a compact dark gunmetal pedestal — a stepped octagonal base with thin neon seams and a short emitter column — and, floating just above it, a glowing yellow neon triangle pointing towards the upper right, with two long parallel rails of light extending from it, firing a single huge blinding lance of yellow-white light that crosses the whole frame. Yellow is the only colour. This is an evolved, more elaborate version: a taller, more ornate pedestal with extra fins and seams. Same pedestal design language, same rendering, same floor, same camera and same scale as the reference plate."
+    },
+    {
+      "name": "icon-overclock",
+      "kind": "icon",
+      "quality": "high",
+      "size": "1024x1024",
+      "transparent": true,
+      "style": "icon",
+      "prompt": "OVERCLOCK: a bold lightning bolt in the centre of a gear ring with eight short square teeth. Yellow-white neon."
+    },
+    {
+      "name": "icon-stasis",
+      "kind": "icon",
+      "quality": "high",
+      "size": "1024x1024",
+      "transparent": true,
+      "style": "icon",
+      "refs": [
+        "icon-overclock"
+      ],
+      "prompt": "STASIS: a six-armed snowflake-like crystal with a hexagon at its centre, and a single clock hand pointing from the centre to the upper right. Cyan-white neon. Exactly the same line weight, glow strength, scale and margin as the reference icon, but a different subject and colour."
+    },
+    {
+      "name": "icon-lance",
+      "kind": "icon",
+      "quality": "high",
+      "size": "1024x1024",
+      "transparent": true,
+      "style": "icon",
+      "refs": [
+        "icon-overclock"
+      ],
+      "prompt": "LANCE: a thick vertical beam coming straight down from the top and striking the centre of a target ring (two concentric ellipse rings seen in slight perspective) at the bottom, with a small burst at the impact point. Magenta-white neon. Exactly the same line weight, glow strength, scale and margin as the reference icon, but a different subject and colour."
+    },
+    {
+      "name": "icon-aegis",
+      "kind": "icon",
+      "quality": "high",
+      "size": "1024x1024",
+      "transparent": true,
+      "style": "icon",
+      "refs": [
+        "icon-overclock"
+      ],
+      "prompt": "AEGIS: a protective dome — a half-sphere outline resting on a baseline — made of a few large hexagon cells, with a small hexagon at its centre. Amber-white neon. Exactly the same line weight, glow strength, scale and margin as the reference icon, but a different subject and colour."
+    },
+    {
+      "name": "defeat",
+      "kind": "ui",
+      "quality": "high",
+      "refs": [
+        "title"
+      ],
+      "prompt": "DEFEAT, bleak: the same city as in the reference image, fallen. The Prime at its centre is going dark: the ring is dim, grey, flickering, only a last short arc of it still weakly glowing. The neon towers are unlit dark silhouettes, a few lights dying. Geometric shapes with glowing red outlines (triangles, squares, circles, diamonds, hexagons) flood every street, bridge and causeway like a red tide, their red glow the main light in the image, red haze rising. Cold, hopeless, quiet. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo)."
+    },
+    {
+      "name": "victory",
+      "kind": "ui",
+      "quality": "high",
+      "refs": [
+        "title"
+      ],
+      "prompt": "VICTORY, hopeful: the same city as in the reference image, at peace. The Prime at its centre shines bright and steady white. Every tower glows with clean cyan, magenta and warm yellow lights; small defence towers with circle, square and triangle emblems stand quiet along an empty, clear causeway. A soft dawn-like glow of pale gold and violet fills the cavern, light mist, calm reflections. No enemies and no red anywhere. The Prime is an UPRIGHT, vertical, perfectly circular thin white ring standing on its edge and facing the viewer like a round portal (never a horizontal halo)."
     }
   ]
 }

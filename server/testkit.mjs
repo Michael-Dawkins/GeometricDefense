@@ -5,6 +5,15 @@ import path from 'node:path';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { createApp } from './app.mjs';
 
+// The suite is written for the built-in runner (`node --test server/test/`). The
+// repository's `npm test` (vitest) also matches *.test.mjs, so under vitest the
+// same tests bind to vitest's equivalents instead of failing to register.
+const runner = process.env.VITEST ? await import('vitest') : await import('node:test');
+export const describe = runner.describe;
+export const it = runner.it;
+export const before = runner.before ?? runner.beforeAll;
+export const after = runner.after ?? runner.afterAll;
+
 export const silentLogger = { warn() {}, error() {} };
 
 /**

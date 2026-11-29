@@ -117,7 +117,23 @@ for balance across the 12 missions. Browser end-to-end smoke test (title → mis
 | Date | What | OpenAI $ | ElevenLabs credits |
 |------|------|----------|--------------------|
 | 2026-11-29 | key checks | ~0.00 | 7 |
+| 2026-11-29 | art wave 1 (33 images, agent) | 1.12 | |
+| 2026-11-29 | 202 voice lines (eleven_v3), 14 effects, 2 music tracks | | ≈ 1.4 $ by the usage API |
+
+**ElevenLabs quota hit.** The account has a hard monthly credit ceiling (51 564) shared with Mimamo. The
+music run stopped on `quota_exceeded` with 596 credits left; 8 tracks are missing (act1–4, boss, victory,
+defeat, ending). Do NOT call ElevenLabs again before the reset (2026-12-06) — Mimamo needs what is left.
+Until then battles use the procedural engine; `npx vite-node tools/audio.ts music` fills the gaps later.
 
 ## Work log
 
 - 2026-11-29: plan written.
+- Simulation rewritten (`src/sim/game.ts`, `rules.ts`): mission rules, perks, abilities, evolutions,
+  targeting, wisps, wardens, final boss, two spawners, combo, stats. 39 tests.
+- Story written (`src/story/`): cast, 12 mission scripts, cutscenes, barks; campaign table; Lab tree.
+- Backend done by an agent (`server/`, 86 tests): static files, `/api/taunt`, `/api/save/:id`.
+- Art wave 1 delivered (`public/assets/art/`), wave 2 commissioned (logo, 12 locations, codex, icons).
+- Voices and effects generated (`public/assets/voice`, `sfx`), music partly.
+- NEXT: `src/meta/profile.ts`, then the Preact UI (title, map, briefing, HUD, inspector, debrief, lab,
+  codex, cutscenes), field upgrades (backdrops, ability effects, boss), audio manager, balance bot per
+  mission, e2e test, Dockerfile on the Node server, k8s secret + PVC, deploy.

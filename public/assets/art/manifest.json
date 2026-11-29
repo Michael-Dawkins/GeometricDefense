@@ -1,0 +1,268 @@
+{
+  "assets": [
+    {
+      "name": "portrait-vega-neutral",
+      "file": "portrait-vega-neutral.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-vega-concerned",
+      "file": "portrait-vega-concerned.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-vega-glitch",
+      "file": "portrait-vega-glitch.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-orin-stern",
+      "file": "portrait-orin-stern.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-orin-angry",
+      "file": "portrait-orin-angry.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-orin-weary",
+      "file": "portrait-orin-weary.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-kite-grin",
+      "file": "portrait-kite-grin.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-kite-worried",
+      "file": "portrait-kite-worried.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-kite-determined",
+      "file": "portrait-kite-determined.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-meridian-calm",
+      "file": "portrait-meridian-calm.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "portrait-meridian-wrath",
+      "file": "portrait-meridian-wrath.webp",
+      "width": 768,
+      "height": 1152,
+      "kind": "portrait",
+      "alpha": true
+    },
+    {
+      "name": "title",
+      "file": "title.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "title",
+      "alpha": false
+    },
+    {
+      "name": "act1-map",
+      "file": "act1-map.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "map",
+      "alpha": false
+    },
+    {
+      "name": "act2-map",
+      "file": "act2-map.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "map",
+      "alpha": false
+    },
+    {
+      "name": "act3-map",
+      "file": "act3-map.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "map",
+      "alpha": false
+    },
+    {
+      "name": "act4-map",
+      "file": "act4-map.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "map",
+      "alpha": false
+    },
+    {
+      "name": "act1-battle",
+      "file": "act1-battle.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "act2-battle",
+      "file": "act2-battle.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "act3-battle",
+      "file": "act3-battle.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "act4-battle",
+      "file": "act4-battle.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "battle",
+      "alpha": false
+    },
+    {
+      "name": "cut-intro-1",
+      "file": "cut-intro-1.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-intro-2",
+      "file": "cut-intro-2.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-intro-3",
+      "file": "cut-intro-3.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-act1-end",
+      "file": "cut-act1-end.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-act2-end",
+      "file": "cut-act2-end.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-act3-1",
+      "file": "cut-act3-1.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-act3-2",
+      "file": "cut-act3-2.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-act4-orin",
+      "file": "cut-act4-orin.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-end-sever-1",
+      "file": "cut-end-sever-1.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-end-sever-2",
+      "file": "cut-end-sever-2.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-end-merge-1",
+      "file": "cut-end-merge-1.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "cut-end-merge-2",
+      "file": "cut-end-merge-2.webp",
+      "width": 1920,
+      "height": 1280,
+      "kind": "cutscene",
+      "alpha": false
+    },
+    {
+      "name": "boss-meridian",
+      "file": "boss-meridian.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "boss",
+      "alpha": true
+    }
+  ]
+}

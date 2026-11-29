@@ -110,6 +110,13 @@ export interface GameStats {
   kills: number;
   bestCombo: number;
   peakTowers: number;
+  /** Waves called before their countdown ended. */
+  earlyCalls: number;
+  /** A tower touching both other shapes existed at some point. */
+  trinity: boolean;
+  /** Ion charges released. */
+  discharges: number;
+  used: Record<AbilityId, number>;
 }
 
 function newStats(): GameStats {
@@ -124,6 +131,10 @@ function newStats(): GameStats {
     kills: 0,
     bestCombo: 0,
     peakTowers: 0,
+    earlyCalls: 0,
+    trinity: false,
+    discharges: 0,
+    used: { overclock: 0, stasis: 0, lance: 0, aegis: 0 },
   };
 }
 
@@ -278,6 +289,7 @@ export class Game {
     if (bonus > 0) {
       this.money += bonus;
       this.score += bonus;
+      this.stats.earlyCalls++;
       this.sound('Bonus');
     }
     s.wave++;
@@ -990,6 +1002,7 @@ export class Game {
       }
       tower.plasmaBoost = boost;
       tower.trinity = shapes.size === 3;
+      if (tower.trinity) this.stats.trinity = true;
     }
   }
 
@@ -1310,6 +1323,7 @@ export class Game {
     // Every point of damage dealt adds a quarter of a quarter to the discharge.
     const base = tower.charge / 4;
     tower.charge = 0;
+    this.stats.discharges++;
     this.emit({ type: 'ionBurst', x: tower.x, y: tower.y, shape: tower.type });
     if (tower.type === 'circle') {
       let closest: Enemy | null = null;
@@ -1376,6 +1390,7 @@ export class Game {
     const duration = ABILITIES[id].duration * (id === 'lance' ? 1 : this.perks.abilityPower);
     this.abilityReadyAt[id] = this.time + this.abilityCooldown(id);
     this.stats.abilities++;
+    this.stats.used[id]++;
     switch (id) {
       case 'overclock':
         this.overclockUntil = this.time + duration;

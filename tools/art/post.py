@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "art-src"
@@ -22,6 +22,13 @@ FINAL = {  # kind -> (width, height, alpha, max bytes)
     "battle": (1920, 1280, False, 450_000),
     "cutscene": (1920, 1280, False, 450_000),
 }
+
+
+def side_fade(w, h, frac=0.07):
+    """Alpha ramp on the left and right edges: shoulders cut by the frame fade out instead of ending in a hard line."""
+    n = int(w * frac)
+    row = [min(255, round(255 * min(x, w - 1 - x) / n)) for x in range(w)]
+    return Image.frombytes("L", (w, 1), bytes(row)).resize((w, h))
 
 
 def assets():
@@ -41,6 +48,12 @@ def finals():
         if im.width * h != im.height * w:
             raise SystemExit(f"{a['name']}: aspect ratio {im.size} does not match {w}x{h}")
         im = im.resize((w, h), Image.LANCZOS)
+        if alpha:
+            lo, hi = im.getchannel("A").getextrema()
+            if lo != 0 or hi < 200:
+                raise SystemExit(f"{a['name']}: no real transparency (alpha {lo}..{hi})")
+        if a["kind"] == "portrait":
+            im.putalpha(ImageChops.multiply(im.getchannel("A"), side_fade(w, h)))
         dest = OUT / f"{a['name']}.webp"
         for q in (82, 78, 74, 70, 65, 60, 55):
             im.save(dest, "WEBP", quality=q, method=6, alpha_quality=90)

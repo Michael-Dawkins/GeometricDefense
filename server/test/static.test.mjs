@@ -1,9 +1,8 @@
-import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import { symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { startApp } from '../testkit.mjs';
+import { after, before, describe, it, startApp } from '../testkit.mjs';
 import { parseRange } from '../static.mjs';
 
 const INDEX = '<!doctype html><title>Geometric Defense</title>' + '<p>neon</p>'.repeat(200);
